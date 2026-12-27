@@ -38,7 +38,7 @@ details p{margin:8px 0}
 #skupine button.izb{background:var(--zlata);color:var(--temna)}
 #shranjene{display:grid;gap:10px;margin-top:20px}
 #shranjene .vrsta button:last-child{width:auto;flex:none;font-size:15px}
-#shranjene small{display:block;font-size:14px;font-weight:500}
+#shranjene small,#ustvari small{display:block;font-size:14px;font-weight:500}
 #skupine .vse{grid-column:1/-1}
 #skupine small{display:block;font-size:13px;font-weight:500}
 #koda{font-size:64px;font-weight:900;letter-spacing:.12em;line-height:1.1;color:var(--zlata)}
@@ -118,8 +118,8 @@ li small,.opomba{color:var(--bleda);font-size:15px}
   <div class="sklop" id="povabljen" hidden><button class="glavni" id="vstopi"></button><button class="tih" id="brezKode">Druga soba</button></div>
   <div id="izbira">
     <div id="shranjene" hidden></div>
-    <div class="sklop"><button class="glavni" id="ustvari">Ustvari novo sobo</button></div>
-    <label for="kodaVnos">Imaš kodo sobe?</label>
+    <div class="sklop"><button class="glavni" id="ustvari">Ustvari novo sobo<small>Koda sobe nastane sama</small></button></div>
+    <label for="kodaVnos">Samo za povabljene: vpiši kodo sobe</label>
     <div class="vrsta"><input id="kodaVnos" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="pridruzi">Pridruži se</button></div>
   </div>
   <details>
@@ -1460,7 +1460,7 @@ function dejanje(telo) {
   });
 }
 function povezi(k) {
-  koda = k; s = null; cakamSobo = null; shramba.pisi('koda', k); shramba.pisi('zadnja', k);
+  koda = k; s = null; cakamSobo = null; shramba.pisi('koda', k); shramba.pisi('zadnja', k); $('kodaVnos').value = '';
   if (povezanaSoba !== k) pokaziCakanje(k, NEPOSREDNO_shranjena(k) ? 'Odpiram sobo …' : 'Povezujem …');
   history.replaceState(null, '', '#' + k);
   tok?.close(); clearTimeout(ponovno);
@@ -1539,7 +1539,7 @@ function ozadje(ime, jasna) {
 function pokazi(id) {
   const slika = id === 'igra' && /^[a-z]+$/.test(s?.slika) ? s.slika : null;
   ozadje(slika ?? 'ozadje', !!slika);
-  if (id === 'uvod') { narisiShranjene(); $('kodaVnos').value ||= shramba.beri('zadnja') ?? ''; }
+  if (id === 'uvod') narisiShranjene();
   for (const x of ['uvod', 'cakanje', 'cakalnica', 'igra', 'rezultati']) $(x).hidden = x !== id; }
 function el(oznaka, razred, besedilo) {
   const e = document.createElement(oznaka);
