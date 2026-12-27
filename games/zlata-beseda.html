@@ -60,12 +60,22 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 #polje button.ok{background:var(--zelena);color:#fff}
 #polje button.izb{background:var(--rdeca);color:#fff;transform:scale(1.08)}
 #polje svg{width:75%;max-height:75%;fill:currentColor}
+#polje button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#polje.vleci button:not(.ok){touch-action:none;cursor:grab}
+#polje button.vlecena{position:relative;z-index:1;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+#polje button.cilj{outline:4px solid var(--zlata);outline-offset:-1px}
+.nacin{display:flex;align-items:center;gap:6px;background:var(--ozadje);border-radius:12px;padding:6px 6px 6px 12px}
+.nacin span{flex:1;font-size:15px;font-weight:600}
+.nacin button{width:auto;min-height:44px;padding:4px 16px;font-size:15px}
+.nacin button[aria-pressed=true]{background:var(--zlata);color:var(--temna)}
+#cakalnica .nacin{margin-top:20px;border:1px solid var(--rob)}
 #pomoci{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #pomoci button{padding:6px 2px;font-size:14px;line-height:1.2;background:var(--zlata);color:var(--temna)}
 #pomoci button:disabled{background:var(--plosca);color:#9db3da;opacity:1}
 #pomoci b{display:block;font-size:13px;font-weight:600}
 #tekma{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;margin:0}
 #koncaj{background:var(--ozadje)}
+#kRezultatom:disabled{background:var(--plosca);color:#9db3da;opacity:1}
 #tekma li{display:block;border:0;padding:2px 0;font-size:15px}
 #tekma .v{display:flex;gap:8px}
 #tekma .crta{height:7px;border-radius:4px;background:var(--plosca);overflow:hidden}
@@ -79,9 +89,10 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 .napis{color:var(--zlata);font-weight:700;text-align:center}
 @media(orientation:landscape) and (max-height:520px){
  main{padding:6px 12px}
- #igra:not([hidden]){display:grid;grid-template:"g g" auto "c c" auto "p h" auto "p t" 1fr "p k" auto / minmax(0,1fr) 216px;gap:6px 12px;padding:0}
- .glava{grid-area:g;padding:4px 12px}#cakam{grid-area:c;padding:2px}#tekma{padding:6px 10px}#pomoci{grid-area:h;grid-template-columns:1fr 1fr}#koncaj{grid-area:k;min-height:40px;font-size:14px;padding:4px}
- #polje{grid-area:p;align-content:start;grid-auto-rows:calc((100vh - 96px)/5)}#polje button{font-size:26px}
+ #igra:not([hidden]){display:grid;grid-template:"g g" auto "c c" auto "p h" auto "p n" auto "p t" 1fr "p k" auto / minmax(0,1fr) 216px;gap:6px 12px;padding:0}
+ .glava{grid-area:g;padding:4px 12px}#cakam{grid-area:c;padding:2px}#tekma{padding:6px 10px}#pomoci,#kRezultatom{grid-area:h}#pomoci{grid-template-columns:1fr 1fr}#koncaj{grid-area:k;min-height:40px;font-size:14px;padding:4px}
+ #polje{grid-area:p;align-content:start;grid-auto-rows:calc((100vh - 96px)/5)}#cakam:not([hidden])~#polje{grid-auto-rows:calc((100vh - 128px)/5)}#polje button{font-size:26px}
+ #igra .nacin{grid-area:n;padding:0;background:none}#igra .nacin span{display:none}#igra .nacin button{flex:1;min-height:40px;padding:2px;font-size:14px}
  #pomoci button{min-height:42px;padding:2px}#tekma{grid-area:t;grid-template-columns:1fr 1fr;gap:2px 10px;align-content:start}#tekma li{font-size:13px}#tekma .crta{height:4px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -104,7 +115,9 @@ li small,.opomba{color:var(--bleda);font-size:15px}
   </div>
   <details>
     <summary>Navodila</summary>
-    <p>Tapni dve črki, da zamenjata mesti. Zelena črka je na pravem mestu. Zmaga, kdor ima najmanjši seštevek časa v sekundah in števila potez.</p>
+    <p>Pri načinu Klik tapni dve črki, da zamenjata mesti. Pri načinu Vlečenje črko s prstom ali miško povleci na drugo. Način izbereš zase in ga lahko med igro kadarkoli zamenjaš.</p>
+    <p>Zelena črka je na pravem mestu. Zmaga, kdor ima najmanjši seštevek časa v sekundah in števila potez.</p>
+    <p>Rešena uganka ostane na zaslonu. Ko nivo končajo vsi, tapni Naprej za rezultate.</p>
     <p>Vodja sobe izbere skupino ugank ali vse skupine. Črke so vsakič drugače premešane, a za vse v sobi enako.</p>
     <p>Na začetku vsakega nivoja dobiš 4 zlate točke (ZT). Z njimi kupiš pomoč: najprej tapni črko, nato pomoč.</p>
     <p><b>Premakni, 3 ZT.</b> Izbrana črka gre na svoje pravo mesto.</p>
@@ -119,6 +132,7 @@ li small,.opomba{color:var(--bleda);font-size:15px}
   <div id="koda"></div>
   <div class="sklop"><button id="deli">Povabi igralce</button></div>
   <ol id="seznam"></ol>
+  <div class="nacin" role="group" aria-label="Premikanje črk"><span>Premikanje črk</span><button type="button" data-nacin="klik">Klik</button><button type="button" data-nacin="vleci">Vlečenje</button></div>
   <p style="margin:20px 0 8px;font-weight:600" id="skupinaNapis"></p>
   <div id="skupine" role="group" aria-labelledby="skupinaNapis"></div>
   <div class="sklop"><button class="glavni" id="zacni">Začni igro</button><p class="napis" id="cakaVodjo">Igro začne vodja sobe.</p><button class="tih zapusti">Zapusti sobo</button><p class="opomba" id="gostitelj" hidden>Soba teče na tvojem telefonu. Do konca igre pusti to stran odprto in zaslon prižgan.</p></div>
@@ -132,6 +146,8 @@ li small,.opomba{color:var(--bleda);font-size:15px}
   <p class="napis" id="cakam" hidden></p>
   <div id="polje"></div>
   <div id="pomoci"></div>
+  <div class="nacin" role="group" aria-label="Premikanje črk"><span>Premikanje črk</span><button type="button" data-nacin="klik">Klik</button><button type="button" data-nacin="vleci">Vlečenje</button></div>
+  <button class="glavni" id="kRezultatom" hidden>Naprej</button>
   <ol id="tekma"></ol>
   <button class="tih" id="koncaj">Končaj nivo za vse</button>
 </section>
@@ -708,7 +724,7 @@ function pomoc(p, vrsta, i, zlate) {
   return cena;
 }
 
-module.exports = { NIVOJI, SKUPINE, premesaj, zmesaj, CENE, ZLATE_NA_NIVO, novaPlosca, stanje, zamenjajCrki, pomoc, jePolje, jePravilno };
+module.exports = { NIVOJI, resitev, SKUPINE, premesaj, zmesaj, CENE, ZLATE_NA_NIVO, novaPlosca, stanje, zamenjajCrki, pomoc, jePolje, jePravilno };
 
 },
 './soba.js': (module, require) => {
@@ -828,8 +844,8 @@ function pogled(soba, jaz) {
       id: jaz.id, zlate: jaz.zlate, cas: jaz.cas,
       doZacetka: Math.max(0, jaz.zacetek - zdaj), preteklo: Math.max(0, zdaj - jaz.zacetek),
       poteze: p?.poteze ?? 0, zadnjaPomoc: p?.zadnjaPomoc ?? null,
-      // Rešitve ne pošiljamo, le oznako, katera polja so že pravilna.
-      polja: p ? p.crke.map((c, i) => (I.jePolje(p, i) ? { c, ok: I.jePravilno(p, i) } : null)) : null,
+      // Med igro rešitve ne pošiljamo, le oznako, katera polja so že pravilna. Po koncu nivoja jo vidijo vsi.
+      polja: p ? p.crke.map((c, i) => (I.jePolje(p, i) ? { c: soba.faza === 'rezultati' ? I.resitev(p)[i] : c, ok: I.jePravilno(p, i) } : null)) : null,
     },
     igralci: soba.igralci.map(ig => {
       const s = ig.plosca ? I.stanje(ig.plosca) : { pravilnih: 0, vseh: 0 };
@@ -1258,6 +1274,7 @@ if (!zeton) {
 
 let koda = null, tok = null, s = null, izbran = null, polja = null, celice = [], cakajocih = 0, vrsta = Promise.resolve();
 let zacetek = 0, obvestiloUra, ponovno;
+let ogledano = false; // Igralec je po koncu nivoja že pritisnil Naprej.
 
 // ---------- zvok ----------
 const sredstvo = d => window.SREDSTVA?.[d] ?? 'sredstva/' + d;
@@ -1326,7 +1343,7 @@ function sprejmi(novo) {
   if (!koda || (s && novo.v < s.v)) return;
   const prej = s; s = novo;
   const novKrog = !prej || prej.nivo !== s.nivo || prej.faza !== s.faza;
-  if (novKrog) { izbran = null; $('koncaj').dataset.res = ''; }
+  if (novKrog) { izbran = null; ogledano = false; $('koncaj').dataset.res = ''; }
   zacetek = performance.now() + s.jaz.doZacetka - s.jaz.preteklo;
   // Med čakanjem na odgovor pokažemo že narejene poteze, razen če se je začel nov nivo.
   if (novKrog || !cakajocih) polja = s.jaz.polja;
@@ -1361,7 +1378,7 @@ function vrstica(ig, desno, mesto) {
 function narisi() {
   if (!s) return;
   if (s.faza === 'cakalnica') narisiCakalnico();
-  else if (s.faza === 'igra') narisiIgro();
+  else if (s.faza === 'igra' || (polja && !ogledano)) narisiIgro();
   else narisiRezultate();
   tiktak();
 }
@@ -1383,17 +1400,18 @@ function narisiCakalnico() {
   [...$('skupine').children].forEach((g, n) => { g.classList.toggle('izb', n - 1 === s.skupina); g.setAttribute('aria-pressed', n - 1 === s.skupina); });
   $('zacni').hidden = !jazVodja(); $('cakaVodjo').hidden = jazVodja();
 }
+const oblika = () => polja.map(p => p ? 1 : 0).join('');
 function zgradiPolje() {
   // Prazni stolpci na desni odpadejo, da so črke na telefonu večje.
   const stolpci = [...Array(12).keys()].filter(c => [0, 1, 2, 3, 4].some(r => polja[r * 12 + c]));
   const od = stolpci[0], do_ = stolpci.at(-1);
   $('polje').style.gridTemplateColumns = `repeat(${do_ - od + 1},1fr)`;
-  $('polje').dataset.nivo = s.nivo;
+  $('polje').dataset.oblika = oblika();
   celice = []; $('polje').replaceChildren();
   for (let i = 0; i < 60; i++) {
     if (i % 12 < od || i % 12 > do_) continue;
     if (!polja[i]) { $('polje').append(el('span')); continue; }
-    const g = el('button'); g.type = 'button'; g.onclick = () => tapni(i);
+    const g = el('button'); g.type = 'button'; g.onclick = e => klikni(i, e); g.onpointerdown = e => primi(i, e);
     celice[i] = g; $('polje').append(g);
   }
 }
@@ -1406,8 +1424,9 @@ function narisiCrko(g, c) {
 }
 function narisiIgro() {
   if (!polja) return;
+  if (vlek && (s.faza !== 'igra' || s.jaz.cas !== null)) spusti();
   pokazi('igra');
-  if ($('polje').dataset.nivo !== String(s.nivo) || !celice.length) zgradiPolje();
+  if ($('polje').dataset.oblika !== oblika() || !celice.length) zgradiPolje();
   if (izbran !== null && polja[izbran].ok) izbran = null;
   celice.forEach((g, i) => {
     narisiCrko(g, polja[i].c);
@@ -1416,9 +1435,13 @@ function narisiIgro() {
   });
   $('naslov').textContent = `${s.nivo}. ${s.naslov}`; $('namig').textContent = s.namig;
   $('poteze').textContent = s.jaz.poteze; $('zlate').textContent = s.jaz.zlate;
-  const konec = s.jaz.cas !== null;
-  $('cakam').hidden = !konec; $('cakam').textContent = `Rešeno! Rezultat ${s.jaz.cas + s.jaz.poteze}. Čakamo še ostale.`;
-  $('pomoci').hidden = konec;
+  const reseno = s.jaz.cas !== null, vsi = s.faza === 'rezultati', konec = reseno || vsi;
+  $('cakam').hidden = !konec;
+  $('cakam').textContent = (reseno ? `Rešeno! Rezultat ${s.jaz.cas + s.jaz.poteze}. ` : 'Nivo je končan, to je rešitev. ')
+    + (!vsi ? 'Čakamo še ostale.' : reseno ? 'Nivo je končan.' : '');
+  $('kRezultatom').hidden = !konec; $('kRezultatom').disabled = !vsi;
+  if (vsi) $('cas').textContent = s.jaz.cas ?? '–';
+  $('pomoci').hidden = $('igra').querySelector('.nacin').hidden = konec;
   for (const [k] of POMOCI) $('p-' + k).disabled = s.jaz.zlate < s.cene[k] || s.jaz.zadnjaPomoc === k;
   const v = [...s.igralci].sort((a, b) => (a.cas === null) - (b.cas === null)
     || (a.cas !== null ? a.cas + a.poteze - b.cas - b.poteze : b.pravilnih - a.pravilnih));
@@ -1427,7 +1450,7 @@ function narisiIgro() {
     a.append(el('span', 'ime', ig.ime), el('span', 'st', ig.cas !== null ? `✓ ${ig.cas + ig.poteze}` : `${ig.pravilnih}/${ig.vseh}`));
     i.style.width = (ig.vseh ? 100 * ig.pravilnih / ig.vseh : 0) + '%'; c.append(i); li.append(a, c); return li;
   }));
-  $('koncaj').hidden = !jazVodja();
+  $('koncaj').hidden = vsi || !jazVodja();
   $('koncaj').textContent = $('koncaj').dataset.res ? 'Res končam? Tapni še enkrat' : 'Končaj nivo za vse';
 }
 function narisiRezultate() {
@@ -1461,13 +1484,73 @@ function tapni(i) {
   zaigraj('beep');
   if (izbran === null) izbran = i;
   else if (izbran === i) izbran = null;
-  else {
-    const a = izbran; izbran = null;
-    polja = polja.slice(); [polja[a], polja[i]] = [polja[i], polja[a]];
-    dejanje({ vrsta: 'menjaj', a, b: i });
-  }
+  else menjaj(izbran, i);
   narisiIgro();
 }
+function menjaj(a, b) {
+  izbran = null;
+  polja = polja.slice(); [polja[a], polja[b]] = [polja[b], polja[a]];
+  dejanje({ vrsta: 'menjaj', a, b });
+}
+// Način premikanja izbere vsak igralec zase, naprava si ga zapomni.
+let nacin = shramba.beri('nacin') === 'vleci' ? 'vleci' : 'klik';
+let vlek = null, poVleku = false; // vlek: { i, g, id, x, y, cilj, tece }
+function nastaviNacin(n) {
+  spusti(); nacin = n; izbran = null; shramba.pisi('nacin', n);
+  $('polje').classList.toggle('vleci', n === 'vleci');
+  for (const g of document.querySelectorAll('[data-nacin]')) g.setAttribute('aria-pressed', g.dataset.nacin === n);
+  if (s) narisi();
+}
+for (const g of document.querySelectorAll('[data-nacin]')) g.onclick = () => nastaviNacin(g.dataset.nacin);
+function klikni(i, e) {
+  if (poVleku) return;
+  // Pri vlečenju dotik črko samo izbere za pomoč. Tipkovnica (detail 0) menja kot pri kliku.
+  if (nacin === 'vleci' && e.detail && izbran !== null && izbran !== i && !polja[i].ok) izbran = null;
+  tapni(i);
+}
+function primi(i, e) {
+  if (nacin !== 'vleci' || vlek || e.button || !s || s.faza !== 'igra' || s.jaz.cas !== null || polja[i].ok) return;
+  vlek = { i, g: celice[i], id: e.pointerId, x: e.clientX, y: e.clientY, cilj: null, tece: false };
+  try { vlek.g.setPointerCapture(e.pointerId); } catch {}
+}
+function celicaPod(x, y) {
+  const i = celice.findIndex(g => {
+    if (!g || g === vlek.g) return false;
+    const r = g.getBoundingClientRect();
+    return x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2;
+  });
+  return i < 0 || polja[i].ok ? null : i;
+}
+function spusti() {
+  if (!vlek) return;
+  const { g, cilj, tece } = vlek; vlek = null;
+  g.classList.remove('vlecena'); g.style.transform = '';
+  if (cilj !== null) celice[cilj]?.classList.remove('cilj');
+  // Brskalnik po spustu sproži še klik, ki ne sme izbrati črke.
+  if (tece) { poVleku = true; setTimeout(() => poVleku = false, 50); }
+}
+addEventListener('pointermove', e => {
+  if (!vlek || e.pointerId !== vlek.id) return;
+  const dx = e.clientX - vlek.x, dy = e.clientY - vlek.y;
+  if (!vlek.tece) {
+    if (Math.hypot(dx, dy) < 8) return;
+    vlek.tece = true; vlek.g.classList.add('vlecena'); zaigraj('beep');
+    if (izbran !== null) { izbran = null; narisiIgro(); }
+  }
+  vlek.g.style.transform = `translate(${dx}px,${dy}px) scale(1.15)`;
+  const cilj = celicaPod(e.clientX, e.clientY);
+  if (cilj === vlek.cilj) return;
+  celice[vlek.cilj]?.classList.remove('cilj'); celice[cilj]?.classList.add('cilj');
+  vlek.cilj = cilj;
+});
+addEventListener('pointerup', e => {
+  if (!vlek || e.pointerId !== vlek.id) return;
+  const { i, g, tece } = vlek, cilj = tece ? celicaPod(e.clientX, e.clientY) : null;
+  const velja = cilj !== null && celice[i] === g && !polja[i].ok;
+  spusti();
+  if (velja) { zaigraj('beep'); menjaj(i, cilj); narisiIgro(); }
+});
+addEventListener('pointercancel', e => { if (vlek?.id === e.pointerId) spusti(); });
 for (const [k, ime] of POMOCI) {
   const g = el('button', '', ime); g.id = 'p-' + k; g.type = 'button';
   g.append(el('b', '', { premakni: 3, zamenjaj: 6, kombo: 9, vrstica: 12 }[k] + ' ZT'));
@@ -1493,11 +1576,12 @@ $('kodaVnos').onkeydown = e => { if (e.key === 'Enter') $('pridruzi').click(); }
 $('vstopi').onclick = () => vstop('pridruzi', $('vstopi').dataset.koda);
 $('brezKode').onclick = domov;
 $('zacni').onclick = () => dejanje({ vrsta: 'naprej' });
+$('kRezultatom').onclick = () => { ogledano = true; narisi(); scrollTo(0, 0); };
 $('naprej').onclick = () => dejanje({ vrsta: s.nivo === s.nivojev ? 'znova' : 'naprej' });
 $('druga').onclick = () => {
   if ($('druga').dataset.res) { $('druga').dataset.res = ''; return dejanje({ vrsta: 'znova' }); }
   $('druga').dataset.res = '1'; narisiRezultate();
-  setTimeout(() => { $('druga').dataset.res = ''; if (s?.faza === 'rezultati') narisiRezultate(); }, 3500);
+  setTimeout(() => { $('druga').dataset.res = ''; if (s?.faza === 'rezultati') narisi(); }, 3500);
 };
 $('koncaj').onclick = () => {
   if ($('koncaj').dataset.res) return dejanje({ vrsta: 'koncaj' });
@@ -1529,6 +1613,7 @@ addEventListener('pointerdown', async () => {
 if (!window.NEPOSREDNO) setInterval(() => { if (koda) fetch('zdravje').catch(() => {}); }, 4 * 60 * 1000);
 
 // ---------- začetek ----------
+nastaviNacin(nacin);
 $('ime').value = shramba.beri('ime') || '';
 function izNaslova() {
   const k = location.hash.slice(1).toUpperCase(), prej = shramba.beri('koda');
