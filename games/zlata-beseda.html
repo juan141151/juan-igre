@@ -66,17 +66,25 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 #polje button.izb{background:var(--rdeca);color:#fff;transform:scale(1.08)}
 #polje svg{width:75%;max-height:75%;fill:currentColor}
 #polje button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#polje.vleci button:not(.ok){touch-action:none;cursor:grab}
+#polje button:not(.ok){touch-action:none;cursor:grab}
 #polje button.vlecena{position:relative;z-index:1;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.5)}
 #polje button.cilj{outline:4px solid var(--zlata);outline-offset:-1px}
-.nacin{display:flex;align-items:center;gap:6px;background:var(--ozadje);border-radius:12px;padding:6px 6px 6px 12px}
-.nacin span{flex:1;font-size:15px;font-weight:600}
-.nacin button{width:auto;min-height:44px;padding:4px 16px;font-size:15px}
-#resi{background:var(--rdeca);color:#fff;line-height:1.15}
-#resi small{display:block;font-size:12px;font-weight:600}
-@media(max-width:480px){#igra .nacin{padding:6px}#igra .nacin span{display:none}#igra .nacin button{flex:1;padding:4px 6px}}
-.nacin button[aria-pressed=true]{background:var(--zlata);color:var(--temna)}
-#cakalnica .nacin{margin-top:20px;border:1px solid var(--rob)}
+#resi{width:auto;min-height:44px;margin:-4px 0;padding:4px 10px;font-size:15px;background:var(--rdeca);color:#fff;line-height:1.15}
+#resi small{display:block;font-size:12px;font-weight:600;white-space:nowrap}
+#resi{flex:none;min-width:106px}
+@media(max-width:400px){.stevci{gap:6px}#resi{padding:4px 5px;min-width:96px}}
+@media(max-width:350px){.stevec:first-child{display:none}}
+#klepetIgra{background:var(--ozadje);border-radius:12px;padding:6px}
+#pisiIgra{display:flex;align-items:center;gap:6px}
+#pisiIgra button{width:auto;flex:none;min-width:86px;min-height:46px;padding:4px 10px;font-size:15px}
+#pisiIgra input{flex:0 1 260px;min-height:46px;padding:4px 12px}
+#zadnja{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px 6px;height:46px;overflow:hidden;cursor:pointer;font-size:14px;line-height:22px}
+#zadnja span{max-width:100%;padding:0 8px;border-radius:8px;background:var(--plosca);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zadnja span:first-child{background:var(--bleda);color:var(--temna)}
+#zadnja .prazno{color:var(--bleda)}
+#klepetIgra.odprt #zadnja{display:none}#klepetIgra.odprt input{flex:1}
+#starejsa{max-height:min(300px,45vh);margin-top:6px}
+@media(max-width:640px){#pisiIgra{flex-wrap:wrap}#pisiIgra input{flex:1 1 120px}#zadnja{flex:1 0 100%}}
 #pomoci{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #pomoci button{padding:6px 2px;font-size:14px;line-height:1.2;background:#8df09a;color:var(--temna);animation:utrip 2.4s ease-in-out infinite}
 #pomoci button:disabled{background:#b9bdc4;color:#3f444d;opacity:1;animation:none}
@@ -95,15 +103,14 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 #obvestilo{position:fixed;left:16px;right:16px;bottom:18px;margin:auto;max-width:440px;background:#fff;color:#111;border-radius:12px;padding:12px 16px;text-align:center;font-weight:600;z-index:3}
 .novih{display:inline-block;min-width:22px;margin-left:8px;padding:0 6px;border-radius:11px;background:var(--rdeca);color:#fff;font-size:14px;line-height:22px;text-align:center}
 .zraven{align-items:center}.zraven h2{flex:1}.zraven .odpriKlepet{width:auto;flex:none}
-.stevci .odpriKlepet{position:relative;width:auto;min-height:44px;margin:-4px 0;padding:4px 10px;font-size:15px}
-.stevci .novih{position:absolute;top:-8px;right:-8px;margin:0}
 #klepet{position:fixed;top:0;right:0;width:100%;max-width:420px;height:100%;display:flex;flex-direction:column;background:var(--ozadje);border-left:1px solid var(--rob);box-shadow:0 0 30px rgba(0,0,0,.5);z-index:5}
 #klepet header{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid var(--rob)}
 #klepet button{width:auto;flex:none}
-#sporocila{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
-#sporocila>:first-child{margin-top:auto}
-#sporocila .dan,#sporocila .prazno{align-self:center;color:var(--bleda);font-size:14px;text-align:center}
-#sporocila .prazno{margin:auto}
+#sporocila{flex:1}
+.pogovor{overflow-y:auto;overscroll-behavior:contain;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.pogovor>:first-child{margin-top:auto}
+.pogovor .dan,.pogovor .prazno{align-self:center;color:var(--bleda);font-size:14px;text-align:center}
+.pogovor .prazno{margin:auto}
 .oblak{align-self:flex-start;max-width:85%;padding:6px 12px 8px;border-radius:14px 14px 14px 4px;background:var(--plosca);overflow-wrap:anywhere}
 .oblak.jaz{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--bleda);color:var(--temna)}
 .oblak small{display:block;font-size:13px;color:var(--bleda)}.oblak.jaz small{color:var(--temna)}
@@ -116,7 +123,8 @@ li small,.opomba{color:var(--bleda);font-size:15px}
  #igra:not([hidden]){display:grid;grid-template:"g g" auto "c c" auto "p h" auto "p n" auto "p t" 1fr / minmax(0,1fr) 216px;gap:6px 12px;padding:0}
  .glava{grid-area:g;padding:4px 12px;flex-wrap:nowrap}.opis{flex:1;font-size:17px}.stevci{flex:none}.stevec{font-size:20px}#cakam{grid-area:c;padding:2px}#tekma{padding:6px 10px}#pomoci,#kRezultatom{grid-area:h}#pomoci{grid-template-columns:1fr 1fr}
  #polje{grid-area:p;align-content:start;grid-auto-rows:calc((100vh - 96px)/5)}#cakam:not([hidden])~#polje{grid-auto-rows:calc((100vh - 128px)/5)}#polje button{font-size:26px}
- #igra .nacin{grid-area:n;padding:0;background:none;flex-wrap:wrap}#igra .nacin #resi{flex:1 0 100%}#resi small{display:inline}#igra .nacin span{display:none}#igra .nacin button{flex:1;min-height:40px;padding:2px;font-size:14px}
+ #klepetIgra{grid-area:n;padding:0;background:none}#pisiIgra{flex-wrap:wrap}#pisiIgra button{min-width:72px;min-height:40px;padding:2px 6px;font-size:14px}#pisiIgra input{flex:1 1 100px;min-height:40px;padding:2px 8px;font-size:16px}#zadnja{flex:1 0 100%}#starejsa{background:var(--ozadje);border-radius:12px;padding:8px;max-height:50vh}
+ #resi{min-height:40px;margin:0;padding:2px 10px}
  #pomoci button{min-height:42px;padding:2px}#tekma{grid-area:t;grid-template-columns:1fr 1fr;gap:2px 10px;align-content:start}#tekma li{font-size:13px}#tekma .crta{height:4px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -140,12 +148,12 @@ li small,.opomba{color:var(--bleda);font-size:15px}
   </div>
   <details>
     <summary>Navodila</summary>
-    <p>Pri načinu Klik tapni dve črki, da zamenjata mesti. Pri načinu Vlečenje črko s prstom ali miško povleci na drugo. Način izbereš zase in ga lahko med igro kadarkoli zamenjaš.</p>
+    <p>Črko s prstom ali miško povleci na drugo, da zamenjata mesti.</p>
     <p>Zelena črka je na pravem mestu. Zmaga, kdor ima najmanjši seštevek časa v sekundah in števila potez.</p>
     <p>Rešena uganka ostane na zaslonu. Ko nivo končajo vsi, tapni Naprej za rezultate. Kdor 5 minut ne naredi nobene poteze, ostalih ne zadržuje več.</p>
     <p><b>REŠITEV.</b> Če ne gre, tapni gumb dvakrat. Pokaže se rešitev, nivo je zate končan, k času pa se prišteje 300 sekund. Ostali igrajo naprej.</p>
     <p><b>Vsak večer naprej.</b> Soba, koda in povezava ostanejo iste. Vodja zapre sobo z gumbom Končaj za danes, naslednjič pa jo odpre z gumbom Nadaljuj v istem brskalniku. Uganke, ki ste jih že igrali, pridejo spet na vrsto šele, ko v skupini zmanjka novih.</p>
-    <p><b>Klepet.</b> Z gumbom Klepet si pišete vsi v sobi. Med reševanjem številka na gumbu pokaže le, koliko sporočil je novih, besedila pa ne, da ti kdo po nesreči ne izda rešitve.</p>
+    <p><b>Klepet.</b> Med igro pišeš v polje pod pomočmi, zraven so zadnja sporočila vseh v sobi. Gumb Klepet pod vrstico pokaže še starejša. Sporočila so vidna tudi med reševanjem, zato rešitev ne izdajaj.</p>
     <p>Na skupni lestvici je prvi, kdor je dobil največ serij. Pri enakem številu odloča nižje povprečje na nivo, zato izpuščen večer ne škodi.</p>
     <p>Vodja sobe izbere skupino ugank ali vse skupine. Črke so vsakič drugače premešane, a za vse v sobi enako.</p>
     <p>Na začetku vsakega nivoja dobiš 4 zlate točke (ZT). Z njimi kupiš pomoč: najprej tapni črko, nato pomoč.</p>
@@ -168,7 +176,6 @@ li small,.opomba{color:var(--bleda);font-size:15px}
   <div id="koda"></div>
   <div class="sklop"><button id="deli">Povabi igralce</button><button type="button" class="odpriKlepet" hidden>Klepet<b class="novih" hidden></b></button></div>
   <ol id="seznam"></ol>
-  <div class="nacin" role="group" aria-label="Premikanje črk"><span>Premikanje črk</span><button type="button" data-nacin="klik">Klik</button><button type="button" data-nacin="vleci">Vlečenje</button></div>
   <p style="margin:20px 0 8px;font-weight:600" id="skupinaNapis"></p>
   <div id="skupine" role="group" aria-labelledby="skupinaNapis"></div>
   <div class="sklop"><button class="glavni" id="zacni"></button><p class="napis" id="cakaVodjo">Igro začne vodja sobe.</p><button class="tih zapusti">Zapusti sobo</button><p class="opomba" id="gostitelj" hidden>Soba teče na tvojem telefonu. Do konca igre pusti to stran odprto in zaslon prižgan.</p></div>
@@ -180,11 +187,14 @@ li small,.opomba{color:var(--bleda);font-size:15px}
     <div class="stevci"><div class="stevec"><span id="imeSobe"></span><small>soba</small></div>
     <div class="stevec"><span id="cas">0</span><small>sekund</small></div>
     <div class="stevec"><span id="poteze">0</span><small>potez</small></div>
-    <div class="stevec zl"><span id="zlate">0</span><small>zlatih</small></div><button type="button" class="odpriKlepet" hidden>Klepet<b class="novih" hidden></b></button></div></div>
+    <div class="stevec zl"><span id="zlate">0</span><small>zlatih</small></div><button type="button" id="resi">REŠITEV <small>+ 300 sekund</small></button></div></div>
   <p class="napis" id="cakam" hidden></p>
   <div id="polje"></div>
   <div id="pomoci"></div>
-  <div class="nacin" role="group" aria-label="Premikanje črk"><span>Premikanje črk</span><button type="button" id="resi">REŠITEV <small>+ 300 sekund</small></button><button type="button" data-nacin="klik">Klik</button><button type="button" data-nacin="vleci">Vlečenje</button></div>
+  <div id="klepetIgra" hidden>
+    <form id="pisiIgra"><button type="button" id="klepetGumb" aria-controls="starejsa" aria-expanded="false">Klepet</button><input id="besediloIgra" maxlength="200" placeholder="Sporočilo" aria-label="Sporočilo" autocomplete="off" enterkeyhint="send"><div id="zadnja"></div></form>
+    <div id="starejsa" class="pogovor" role="log" tabindex="0" aria-label="Sporočila" hidden></div>
+  </div>
   <button class="glavni" id="kRezultatom" hidden>Naprej</button>
   <ol id="tekma"></ol>
 </section>
@@ -201,7 +211,7 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 <div id="odstevanje" hidden><div><p id="oNivo"></p><h2 id="oNaslov"></h2><p id="oNamig"></p><strong id="oStevec"></strong></div></div>
 <aside id="klepet" aria-label="Klepet" hidden>
   <header><h2>Klepet</h2><button type="button" class="tih" id="zapriKlepet">Zapri</button></header>
-  <div id="sporocila" role="log" tabindex="0" aria-label="Sporočila"></div>
+  <div id="sporocila" class="pogovor" role="log" tabindex="0" aria-label="Sporočila"></div>
   <form id="pisi"><input id="besedilo" maxlength="200" placeholder="Sporočilo" aria-label="Sporočilo" autocomplete="off" enterkeyhint="send"><button class="glavni">Pošlji</button></form>
 </aside>
 <div id="obvestilo" role="status" hidden></div>
@@ -1582,7 +1592,7 @@ function sprejmi(novo) {
   povezanaSoba = koda;
   // Nov nivo zapre klepet, da igralec ne zamudi začetka. Nedokončano sporočilo ostane v polju.
   const krog = [s.serija, s.nivo, s.faza].join();
-  if (s.faza === 'igra' && klepetKrog !== krog) zapriKlepet();
+  if (s.faza === 'igra' && klepetKrog !== krog) { zapriKlepet(); $('besediloIgra').blur(); if (sporocila) { oznaciPrebrano(); narisiNova(); } }
   klepetKrog = krog;
   const novKrog = !prej || prej.nivo !== s.nivo || prej.faza !== s.faza;
   if (novKrog) { izbran = null; ogledano = vrnitev; potrdiResitev(false); }
@@ -1697,7 +1707,7 @@ function narisiIgro() {
     + (!vsi ? 'Čakamo še ostale.' : reseno ? 'Nivo je končan.' : '');
   $('kRezultatom').hidden = !konec; $('kRezultatom').disabled = !vsi;
   if (vsi) $('cas').textContent = s.jaz.cas ?? '–';
-  $('pomoci').hidden = $('igra').querySelector('.nacin').hidden = konec;
+  $('pomoci').hidden = $('resi').hidden = konec;
   for (const [k] of POMOCI) $('p-' + k).disabled = s.jaz.zlate < s.cene[k] || s.jaz.zadnjaPomoc === k;
   const v = [...s.igralci].sort((a, b) => (a.cas === null) - (b.cas === null)
     || (a.cas !== null ? a.cas + a.poteze - b.cas - b.poteze : b.pravilnih - a.pravilnih));
@@ -1737,8 +1747,8 @@ setInterval(tiktak, 200);
 // ---------- klepet ----------
 let sporocila = null; // null, dokler vodjeva igra klepeta ne pozna
 let prebrano = 0, klepetKrog = null;
-const resujem = () => s?.faza === 'igra' && s.jaz.cas === null;
-function pocistiKlepet() { sporocila = null; prebrano = 0; klepetKrog = null; $('besedilo').value = ''; $('sporocila').replaceChildren(); narisiNova(); }
+const POLJI = [$('besedilo'), $('besediloIgra')]; // Osnutek je skupen obema poljema.
+function pocistiKlepet() { sporocila = null; prebrano = 0; klepetKrog = null; osnutek(''); $('sporocila').replaceChildren(); razpri(false); narisiZadnja(); narisiNova(); }
 function sprejmiKlepet({ vse, sporocila: nova }) {
   if (!koda) return;
   const zadnje = nova.at(-1);
@@ -1748,10 +1758,13 @@ function sprejmiKlepet({ vse, sporocila: nova }) {
     if (!sporocila) prebrano = k === koda ? Number(n) : zadnje?.n ?? 0;
     sporocila = nova;
   } else sporocila = [...sporocila ?? [], ...nova].slice(-100);
-  if ($('klepet').hidden) {
-    if (!vse && !zadnje.jaz && !resujem()) obvesti(`${zadnje.ime}: ${zadnje.b}`);
-  } else narisiKlepet(vse || zadnje.jaz);
-  if (!$('klepet').hidden) oznaciPrebrano(); else shraniPrebrano();
+  // Med igro so sporočila v vrstici pod pomočmi in nikoli ne prekrijejo črk.
+  const vIgri = !$('igra').hidden;
+  if (!$('klepet').hidden) narisiKlepet($('sporocila'), vse || zadnje.jaz);
+  else if (!vIgri && !vse && !zadnje.jaz) obvesti(`${zadnje.ime}: ${zadnje.b}`);
+  if (!$('starejsa').hidden) narisiKlepet($('starejsa'), vse || zadnje.jaz);
+  narisiZadnja();
+  if (!$('klepet').hidden || vIgri) oznaciPrebrano(); else shraniPrebrano();
   narisiNova();
 }
 function shraniPrebrano() { shramba.pisi('prebrano', `${koda}:${prebrano}`); }
@@ -1764,8 +1777,27 @@ function narisiNova() {
     g.setAttribute('aria-label', st ? `Klepet, novih sporočil: ${st}` : 'Klepet');
   }
 }
-function narisiKlepet(naDno) {
-  const d = $('sporocila');
+// Najnovejše je prvo. Kar ne gre v vrstico, je v celoti pod gumbom Klepet.
+function narisiZadnja() {
+  $('klepetIgra').hidden = !sporocila;
+  if (!sporocila) return;
+  $('zadnja').replaceChildren(...sporocila.slice(-15).reverse().map(m => el('span', '', `${m.jaz ? 'Ti' : m.ime}: ${m.b}`)));
+  if (!sporocila.length) $('zadnja').append(el('div', 'prazno', 'Tu bodo zadnja sporočila.'));
+}
+function osnutek(b) { for (const v of POLJI) v.value = b; napisGumba(); }
+// Gumb pošlje, kar je napisano. Ob praznem polju pokaže ali skrije starejša sporočila.
+function napisGumba() {
+  const pise = !!$('besediloIgra').value.trim(), g = $('klepetGumb');
+  g.textContent = pise ? 'Pošlji' : $('starejsa').hidden ? 'Klepet' : 'Skrij';
+  g.classList.toggle('glavni', pise);
+}
+function razpri(da) {
+  $('starejsa').hidden = !da; $('klepetIgra').classList.toggle('odprt', da);
+  $('klepetGumb').setAttribute('aria-expanded', da);
+  if (da) narisiKlepet($('starejsa'), true);
+  napisGumba();
+}
+function narisiKlepet(d, naDno) {
   // Kdor bere starejša sporočila, ga novo ne vrže na dno.
   naDno ||= d.scrollHeight - d.scrollTop - d.clientHeight < 60;
   let dan = '';
@@ -1783,7 +1815,7 @@ function odpriKlepet() {
   if (!sporocila) return;
   spusti();
   $('klepet').hidden = false; $('obvestilo').hidden = true; $('obvestilo').classList.add('zgoraj');
-  prilagodiKlepet(); narisiKlepet(true); oznaciPrebrano(); narisiNova();
+  prilagodiKlepet(); narisiKlepet($('sporocila'), true); oznaciPrebrano(); narisiNova();
   // Na telefonu bi se takoj odprla tipkovnica in zakrila sporočila.
   if (matchMedia('(pointer:fine)').matches) $('besedilo').focus();
 }
@@ -1802,14 +1834,21 @@ for (const g of document.querySelectorAll('.odpriKlepet')) g.onclick = odpriKlep
 $('zapriKlepet').onclick = zapriKlepet;
 $('klepet').onkeydown = e => { if (e.key === 'Escape') zapriKlepet(); };
 $('pisi').querySelector('button').onpointerdown = e => e.preventDefault(); // Tipkovnica naj ostane odprta.
-$('pisi').onsubmit = async e => {
-  e.preventDefault();
-  const v = $('besedilo'), besedilo = v.value.trim(), k = koda;
+async function posljiSporocilo(v) {
+  const besedilo = v.value.trim(), k = koda;
   if (!besedilo) return;
-  v.value = ''; v.focus();
+  osnutek(''); v.focus();
   try { await klic('dejanje', { koda: k, vrsta: 'klepet', besedilo }); }
-  catch (x) { if (koda !== k) return; if (!v.value) v.value = besedilo; obvesti(x.message); }
-};
+  catch (x) { if (koda !== k) return; if (!v.value) osnutek(besedilo); obvesti(x.message); }
+}
+for (const v of POLJI) {
+  v.oninput = () => { for (const x of POLJI) if (x !== v) x.value = v.value; napisGumba(); };
+  v.form.onsubmit = e => { e.preventDefault(); posljiSporocilo(v); };
+}
+$('klepetGumb').onpointerdown = e => e.preventDefault(); // Tipkovnica naj ostane odprta.
+$('klepetGumb').onclick = () => $('besediloIgra').value.trim() ? posljiSporocilo($('besediloIgra')) : razpri($('starejsa').hidden);
+$('zadnja').onclick = () => { if (sporocila?.length) razpri(true); };
+$('klepetIgra').onkeydown = e => { if (e.key === 'Escape') razpri(false); };
 
 // ---------- dejanja ----------
 // Rešitev stane 300 sekund, zato jo potrdi šele drugi tap.
@@ -1833,24 +1872,20 @@ function menjaj(a, b) {
   polja = polja.slice(); [polja[a], polja[b]] = [polja[b], polja[a]];
   dejanje({ vrsta: 'menjaj', a, b });
 }
-// Način premikanja izbere vsak igralec zase, naprava si ga zapomni.
-let nacin = shramba.beri('nacin') === 'vleci' ? 'vleci' : 'klik';
 let vlek = null, poVleku = false; // vlek: { i, g, id, x, y, cilj, tece }
-function nastaviNacin(n) {
-  spusti(); nacin = n; izbran = null; shramba.pisi('nacin', n);
-  $('polje').classList.toggle('vleci', n === 'vleci');
-  for (const g of document.querySelectorAll('[data-nacin]')) g.setAttribute('aria-pressed', g.dataset.nacin === n);
-  if (s) narisi();
-}
-for (const g of document.querySelectorAll('[data-nacin]')) g.onclick = () => nastaviNacin(g.dataset.nacin);
+shramba.pisi('nacin', null); // Izbira Klik / Vlečenje iz starejših izdaj.
+let namigVleci = false;
 function klikni(i, e) {
   if (poVleku) return;
-  // Pri vlečenju dotik črko samo izbere za pomoč. Tipkovnica (detail 0) menja kot pri kliku.
-  if (nacin === 'vleci' && e.detail && izbran !== null && izbran !== i && !polja[i].ok) izbran = null;
+  // Dotik črko samo izbere za pomoč. Tipkovnica (detail 0) črki zamenja.
+  if (e.detail && izbran !== null && izbran !== i && !polja[i].ok) {
+    izbran = null;
+    if (!namigVleci) { namigVleci = true; obvesti('Črko povleci na drugo, da zamenjata mesti.'); }
+  }
   tapni(i);
 }
 function primi(i, e) {
-  if (nacin !== 'vleci' || vlek || e.button || !s || s.faza !== 'igra' || s.jaz.cas !== null || polja[i].ok) return;
+  if (vlek || e.button || !s || s.faza !== 'igra' || s.jaz.cas !== null || polja[i].ok) return;
   vlek = { i, g: celice[i], id: e.pointerId, x: e.clientX, y: e.clientY, cilj: null, tece: false };
   try { vlek.g.setPointerCapture(e.pointerId); } catch {}
 }
@@ -1969,7 +2004,6 @@ addEventListener('pointerdown', async () => {
 if (!window.NEPOSREDNO) setInterval(() => { if (koda) fetch('zdravje').catch(() => {}); }, 4 * 60 * 1000);
 
 // ---------- začetek ----------
-nastaviNacin(nacin);
 $('ime').value = shramba.beri('ime') || '';
 function izNaslova() {
   const k = location.hash.slice(1).toUpperCase(), prej = shramba.beri('koda');
