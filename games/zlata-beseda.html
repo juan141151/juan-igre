@@ -36,6 +36,9 @@ details p{margin:8px 0}
 #skupine{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
 #skupine button{min-height:46px;padding:6px 8px;font-size:15px;line-height:1.2}
 #skupine button.izb{background:var(--zlata);color:var(--temna)}
+#shranjene{display:grid;gap:10px;margin-top:20px}
+#shranjene .vrsta button:last-child{width:auto;flex:none;font-size:15px}
+#shranjene small{display:block;font-size:14px;font-weight:500}
 #skupine .vse{grid-column:1/-1}
 #skupine small{display:block;font-size:13px;font-weight:500}
 #koda{font-size:64px;font-weight:900;letter-spacing:.12em;line-height:1.1;color:var(--zlata)}
@@ -114,6 +117,7 @@ li small,.opomba{color:var(--bleda);font-size:15px}
   <input id="ime" maxlength="12" autocomplete="nickname">
   <div class="sklop" id="povabljen" hidden><button class="glavni" id="vstopi"></button><button class="tih" id="brezKode">Druga soba</button></div>
   <div id="izbira">
+    <div id="shranjene" hidden></div>
     <div class="sklop"><button class="glavni" id="ustvari">Ustvari novo sobo</button></div>
     <label for="kodaVnos">Imaš kodo sobe?</label>
     <div class="vrsta"><input id="kodaVnos" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="pridruzi">Pridruži se</button></div>
@@ -124,6 +128,8 @@ li small,.opomba{color:var(--bleda);font-size:15px}
     <p>Zelena črka je na pravem mestu. Zmaga, kdor ima najmanjši seštevek časa v sekundah in števila potez.</p>
     <p>Rešena uganka ostane na zaslonu. Ko nivo končajo vsi, tapni Naprej za rezultate. Kdor 5 minut ne naredi nobene poteze, ostalih ne zadržuje več.</p>
     <p><b>REŠITEV.</b> Če ne gre, tapni gumb dvakrat. Pokaže se rešitev, nivo je zate končan, k času pa se prišteje 300 sekund. Ostali igrajo naprej.</p>
+    <p><b>Vsak večer naprej.</b> Soba, koda in povezava ostanejo iste. Vodja zapre sobo z gumbom Končaj za danes, naslednjič pa jo odpre z gumbom Nadaljuj v istem brskalniku. Uganke, ki ste jih že igrali, pridejo spet na vrsto šele, ko v skupini zmanjka novih.</p>
+    <p>Na skupni lestvici je prvi, kdor je dobil največ serij. Pri enakem številu odloča nižje povprečje na nivo, zato izpuščen večer ne škodi.</p>
     <p>Vodja sobe izbere skupino ugank ali vse skupine. Črke so vsakič drugače premešane, a za vse v sobi enako.</p>
     <p>Na začetku vsakega nivoja dobiš 4 zlate točke (ZT). Z njimi kupiš pomoč: najprej tapni črko, nato pomoč.</p>
     <p><b>Premakni, 3 ZT.</b> Izbrana črka gre na svoje pravo mesto.</p>
@@ -131,6 +137,13 @@ li small,.opomba{color:var(--bleda);font-size:15px}
     <p><b>Kombo, 9 ZT.</b> Do dva premika in po potrebi še zamenjava.</p>
     <p><b>Cela vrstica, 12 ZT.</b> Izpolni se cela vrstica izbrane črke.</p>
   </details>
+</section>
+
+<section id="cakanje" class="ozka" hidden>
+  <h1>Zlata beseda</h1>
+  <h2 id="cNaslov"></h2>
+  <p id="cOpis" style="margin-top:8px"></p>
+  <div class="sklop"><button class="tih" id="cNazaj">Nazaj na začetek</button></div>
 </section>
 
 <section id="cakalnica" class="ozka" hidden>
@@ -141,7 +154,8 @@ li small,.opomba{color:var(--bleda);font-size:15px}
   <div class="nacin" role="group" aria-label="Premikanje črk"><span>Premikanje črk</span><button type="button" data-nacin="klik">Klik</button><button type="button" data-nacin="vleci">Vlečenje</button></div>
   <p style="margin:20px 0 8px;font-weight:600" id="skupinaNapis"></p>
   <div id="skupine" role="group" aria-labelledby="skupinaNapis"></div>
-  <div class="sklop"><button class="glavni" id="zacni">Začni igro</button><p class="napis" id="cakaVodjo">Igro začne vodja sobe.</p><button class="tih zapusti">Zapusti sobo</button><p class="opomba" id="gostitelj" hidden>Soba teče na tvojem telefonu. Do konca igre pusti to stran odprto in zaslon prižgan.</p></div>
+  <div class="sklop"><button class="glavni" id="zacni"></button><p class="napis" id="cakaVodjo">Igro začne vodja sobe.</p><button class="tih zapusti">Zapusti sobo</button><p class="opomba" id="gostitelj" hidden>Soba teče na tvojem telefonu. Do konca igre pusti to stran odprto in zaslon prižgan.</p></div>
+  <div class="lestvica" hidden><h2 style="margin-top:28px">Skupna lestvica</h2><ol></ol></div>
 </section>
 
 <section id="igra" hidden>
@@ -161,8 +175,9 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 <section id="rezultati" class="ozka" hidden>
   <h2 id="rNaslov" style="margin-top:16px"></h2>
   <ol id="rNivo"></ol>
-  <h2 style="margin-top:28px">Skupaj</h2>
+  <h2 style="margin-top:28px" id="rSerija"></h2>
   <ol id="rSkupaj"></ol>
+  <div class="lestvica" hidden><h2 style="margin-top:28px">Skupna lestvica</h2><ol></ol></div>
   <div class="sklop"><button class="glavni" id="naprej"></button><button class="tih" id="druga">Izberi drugo skupino</button><p class="napis" id="cakaVodjo2"></p><button id="deli2">Povabi igralce</button><button class="tih zapusti">Zapusti sobo</button></div>
 </section>
 </main>
@@ -755,6 +770,8 @@ const ODSOTEN_MS = Number(okolje.ODSOTEN_MS ?? 45000);
 const NEDEJAVEN_MS = Number(okolje.NEDEJAVEN_MS ?? 5 * 60 * 1000);
 const NIVOJEV_V_IGRI = 10;
 const SOBA_POTECE_MS = 2 * 60 * 60 * 1000;
+// Po tako dolgem premoru se prekinjeni nivo ne nadaljuje, ampak začne znova z drugo uganko.
+const PREMOR_MS = 10 * 60 * 1000;
 
 let naObjavo = null;
 
@@ -786,7 +803,11 @@ const naVezi = ig => ig.tok !== null;
 // Kratek izpad (zaklenjen telefon) igralca še ne izloči.
 const prisoten = ig => naVezi(ig) || Date.now() - ig.odsotenOd < ODSOTEN_MS;
 
+// Član ostane v sobi zapisan tudi, ko ga ni, da se mu rezultati seštevajo skozi večere.
 function dodajIgralca(soba, zeton, ime) {
+  const clan = soba.clani.find(c => c.zeton === zeton);
+  if (clan) clan.ime = ime;
+  else soba.clani.push({ zeton, ime, serij: 0, zmag: 0, nivojev: 0, skupaj: 0 });
   const ig = {
     id: ++soba.stevec, zeton, ime, tok: null, odsotenOd: Date.now(),
     zlate: 0, plosca: null, zacetek: 0, poteza: 0, cas: null, zResitvijo: false, rezultati: [],
@@ -800,6 +821,7 @@ function dodajIgralca(soba, zeton, ime) {
 function zacniPlosco(soba, ig, zacetek) {
   // Zamudnik dobi toliko zlatih točk, kot so jih drugi dobili do tega nivoja.
   if (!ig.plosca && !ig.rezultati.length) ig.zlate = I.ZLATE_NA_NIVO * soba.nivo;
+  ig.zlatePrej = ig.zlate;
   ig.zlate += I.ZLATE_NA_NIVO;
   ig.plosca = I.novaPlosca(soba.uganke[soba.nivo], soba.crke);
   ig.zacetek = ig.poteza = zacetek;
@@ -809,8 +831,9 @@ function zacniPlosco(soba, ig, zacetek) {
 
 // Uganke za eno igro: iz izbrane skupine ali po ena iz vsake (skupina -1).
 // Najprej pridejo na vrsto tiste, ki jih je ta soba igrala najmanjkrat.
+const kljuc = n => I.NIVOJI[n].resitev.join('').replaceAll('#', '');
 function izberiUganke(soba) {
-  const igrana = n => soba.odigrane[n] ?? 0;
+  const igrana = n => soba.odigrane[kljuc(n)] ?? 0;
   const iz = s => I.premesaj([...I.NIVOJI.keys()].filter(n => I.NIVOJI[n].skupina === s)).sort((a, b) => igrana(a) - igrana(b));
   return soba.skupina < 0 ? I.SKUPINE.map((_, s) => iz(s)[0]) : iz(soba.skupina).slice(0, NIVOJEV_V_IGRI);
 }
@@ -820,7 +843,8 @@ function zacniNivo(soba) {
   if (soba.nivo + 1 >= soba.uganke.length) throw new Napaka('To je bil zadnji nivo.');
   soba.nivo++;
   const uganka = soba.uganke[soba.nivo];
-  soba.odigrane[uganka] = (soba.odigrane[uganka] ?? 0) + 1;
+  soba.odigrane[kljuc(uganka)] = (soba.odigrane[kljuc(uganka)] ?? 0) + 1;
+  soba.premor = false;
   soba.crke = I.zmesaj(uganka);
   soba.faza = 'igra';
   soba.zacetek = Date.now() + ODSTEVANJE_MS;
@@ -831,7 +855,50 @@ function novaIgra(soba) {
   soba.faza = 'cakalnica';
   soba.nivo = -1;
   soba.uganke = [];
+  soba.arhivirano = soba.premor = false;
   for (const ig of soba.igralci) Object.assign(ig, { zlate: 0, plosca: null, cas: null, rezultati: [] });
+}
+
+// Rezultate serije prišteje k skupni lestvici.
+function arhiviraj(soba) {
+  const vsota = ig => ig.rezultati.reduce((v, r) => v + r, 0);
+  const igrali = soba.igralci.filter(ig => ig.rezultati.length);
+  if (!igrali.length) return;
+  const boljsi = (a, b) => b.rezultati.length - a.rezultati.length || vsota(a) - vsota(b);
+  const prvi = [...igrali].sort(boljsi)[0];
+  for (const ig of igrali) {
+    const c = soba.clani.find(x => x.zeton === ig.zeton);
+    c.serij++;
+    c.nivojev += ig.rezultati.length;
+    c.skupaj += vsota(ig);
+    if (igrali.length > 1 && boljsi(prvi, ig) === 0) c.zmag++;
+  }
+  soba.serij++;
+  soba.arhivirano = true;
+}
+
+const povprecje = c => c.skupaj / c.nivojev;
+const lestvica = (soba, jaz) => soba.clani.filter(c => c.nivojev)
+  .sort((a, b) => b.zmag - a.zmag || povprecje(a) - povprecje(b))
+  .map(c => ({ ime: c.ime, jaz: c.zeton === jaz.zeton, serij: c.serij, zmag: c.zmag, povprecje: Math.round(povprecje(c)) }));
+
+// Po premoru zavrže prekinjeni nivo in mu določi drugo uganko iz iste skupine, ker so nekateri prejšnjo že videli.
+function poPremoru(soba) {
+  if (soba.faza === 'cakalnica') return;
+  if (soba.arhivirano || (soba.faza === 'igra' && soba.nivo === 0)) return novaIgra(soba);
+  if (soba.faza === 'igra') {
+    const stara = soba.uganke[soba.nivo], igrana = n => soba.odigrane[kljuc(n)] ?? 0;
+    const druge = I.premesaj([...I.NIVOJI.keys()].filter(n => I.NIVOJI[n].skupina === I.NIVOJI[stara].skupina && !soba.uganke.includes(n)));
+    soba.uganke[soba.nivo] = druge.sort((a, b) => igrana(a) - igrana(b))[0] ?? stara;
+    soba.nivo--;
+    for (const ig of soba.igralci) {
+      if (ig.cas !== null) ig.rezultati.pop();
+      ig.zlate = ig.zlatePrej ?? ig.zlate;
+    }
+    soba.faza = 'rezultati';
+  }
+  for (const ig of soba.igralci) Object.assign(ig, { plosca: null, cas: null, zResitvijo: false });
+  soba.premor = true;
 }
 
 function preveriKonec(soba) {
@@ -839,10 +906,16 @@ function preveriKonec(soba) {
   const tu = soba.igralci.filter(prisoten);
   const nedejaven = ig => Date.now() - ig.poteza > NEDEJAVEN_MS;
   const kdoKoncal = soba.igralci.some(ig => ig.cas !== null);
-  if (tu.length && tu.every(ig => ig.cas !== null || (kdoKoncal && nedejaven(ig)))) soba.faza = 'rezultati';
+  if (tu.length && tu.every(ig => ig.cas !== null || (kdoKoncal && nedejaven(ig)))) {
+    soba.faza = 'rezultati';
+    if (soba.nivo + 1 === soba.uganke.length) arhiviraj(soba);
+  }
 }
 
 function dolociVodjo(soba) {
+  // Kdor je sobo ustvaril, jo vodi vedno, kadar je na vezi.
+  const ustvaril = soba.igralci.find(ig => ig.zeton === soba.gostitelj && naVezi(ig));
+  if (ustvaril) { soba.vodja = ustvaril.id; return; }
   const v = soba.igralci.find(ig => ig.id === soba.vodja);
   if (v && prisoten(v)) return;
   const nov = soba.igralci.find(naVezi);
@@ -856,6 +929,7 @@ function pogled(soba, jaz) {
   return {
     v: soba.v, koda: soba.koda, faza: soba.faza, nivo: soba.nivo + 1, nivojev: soba.uganke.length,
     skupina: soba.skupina, skupine: soba.faza === 'cakalnica' ? I.SKUPINE : undefined, nivojevVIgri: NIVOJEV_V_IGRI,
+    serija: soba.serij + (soba.arhivirano ? 0 : 1), premor: soba.premor, lestvica: soba.faza === 'igra' ? undefined : lestvica(soba, jaz),
     naslov: n?.naslov, namig: n?.namig, slika: n?.slika, cene: I.CENE, pribitek: I.PRIBITEK_RESITVE,
     jaz: {
       id: jaz.id, zlate: jaz.zlate, cas: jaz.cas, zResitvijo: jaz.zResitvijo,
@@ -905,11 +979,19 @@ function odstrani(soba, ig) {
   else sobe.delete(soba.koda);
 }
 
+function sprostiMesto(soba) {
+  if (soba.igralci.length >= NAJVEC_IGRALCEV) {
+    const odsoten = soba.igralci.find(x => !prisoten(x));
+    if (odsoten) odstrani(soba, odsoten);
+  }
+  if (soba.igralci.length >= NAJVEC_IGRALCEV) throw new Napaka(`Soba je polna (${NAJVEC_IGRALCEV} igralcev).`);
+}
+
 const ukazi = {
   ustvari({ ime, zeton, koda }) {
     ime = preveriIme(ime); preveriZeton(zeton);
     if (sobe.size >= NAJVEC_SOB) throw new Napaka('Trenutno je odprtih preveč sob. Poskusi kasneje.');
-    const soba = { koda: koda ?? novaKoda(), igralci: [], stevec: 0, vodja: 1, faza: 'cakalnica', nivo: -1, skupina: -1, uganke: [], odigrane: {}, crke: null, ugankVseh: I.NIVOJI.length, zacetek: 0, v: 0, dejavnost: Date.now() };
+    const soba = { koda: koda ?? novaKoda(), igralci: [], stevec: 0, vodja: 1, faza: 'cakalnica', nivo: -1, skupina: -1, uganke: [], odigrane: {}, clani: [], serij: 0, arhivirano: false, premor: false, gostitelj: zeton, crke: null, ugankVseh: I.NIVOJI.length, zacetek: 0, v: 0, dejavnost: Date.now() };
     sobe.set(soba.koda, soba);
     dodajIgralca(soba, zeton, ime);
     return { koda: soba.koda };
@@ -919,12 +1001,17 @@ const ukazi = {
     preveriZeton(zeton);
     if (soba.igralci.some(x => x.zeton === zeton)) return { koda: soba.koda };
     ime = preveriIme(ime);
-    if (soba.igralci.some(x => x.ime.toLowerCase() === ime.toLowerCase())) throw new Napaka('To ime je že zasedeno. Izberi drugo.');
-    if (soba.igralci.length >= NAJVEC_IGRALCEV) {
-      const odsoten = soba.igralci.find(x => !prisoten(x));
-      if (odsoten) odstrani(soba, odsoten);
+    const enak = soba.clani.find(c => c.zeton !== zeton && c.ime.toLowerCase() === ime.toLowerCase());
+    if (enak) {
+      // Odsotni član se lahko z istim imenom vrne tudi z druge naprave in obdrži svoje rezultate.
+      const ig = soba.igralci.find(x => x.zeton === enak.zeton);
+      const moj = soba.clani.find(c => c.zeton === zeton);
+      if ((ig && prisoten(ig)) || enak.zeton === soba.gostitelj || moj?.nivojev) throw new Napaka('To ime je že zasedeno. Izberi drugo.');
+      soba.clani = soba.clani.filter(c => c !== moj);
+      enak.zeton = zeton;
+      if (ig) { ig.zeton = zeton; ig.odsotenOd = Date.now(); objavi(soba); return { koda: soba.koda }; }
     }
-    if (soba.igralci.length >= NAJVEC_IGRALCEV) throw new Napaka(`Soba je polna (${NAJVEC_IGRALCEV} igralcev).`);
+    sprostiMesto(soba);
     dodajIgralca(soba, zeton, ime);
     objavi(soba);
     return { koda: soba.koda };
@@ -933,7 +1020,11 @@ const ukazi = {
     const soba = najdiSobo(koda);
     const ig = najdiIgralca(soba, zeton);
     const vodja = () => { if (soba.vodja !== ig.id) throw new Napaka('To lahko naredi samo vodja sobe.'); };
-    if (vrsta === 'zapusti') { odstrani(soba, ig); return {}; }
+    if (vrsta === 'zapusti') {
+      // Kdor je v tej seriji že kaj rešil, ostane zapisan, da lahko nadaljuje kasneje.
+      if (soba.faza !== 'cakalnica' && ig.rezultati.length) { ig.tok?.konec(); ig.tok = null; ig.odsotenOd = 0; objavi(soba); } else odstrani(soba, ig);
+      return {};
+    }
     if (vrsta === 'naprej') {
       vodja();
       if (soba.faza !== 'igra') zacniNivo(soba);
@@ -970,6 +1061,8 @@ const ukazi = {
 // Poveže igralčev tok s sobo in vrne funkcijo, ki se pokliče ob prekinitvi.
 function odpriTok(koda, zeton, tok) {
   const soba = najdiSobo(koda);
+  const clan = soba.clani.find(c => c.zeton === zeton);
+  if (clan && !soba.igralci.some(x => x.zeton === zeton)) { sprostiMesto(soba); dodajIgralca(soba, zeton, clan.ime); }
   const ig = najdiIgralca(soba, zeton);
   if (ig.tok) { ig.tok.poslji('drugje', {}); ig.tok.konec(); }
   ig.tok = tok;
@@ -1006,9 +1099,16 @@ function shrani(soba) {
 
 function obnovi(niz) {
   const soba = JSON.parse(niz);
-  if (Date.now() - soba.dejavnost > SOBA_POTECE_MS) return null;
-  // Soba iz starejše izdaje igre ima druge uganke.
-  if (soba.ugankVseh !== I.NIVOJI.length) return null;
+  if (!soba.clani) { // Soba iz izdaje, ki še ni štela serij.
+    Object.assign(soba, { clani: [], serij: 0, arhivirano: false, premor: false, odigrane: {}, gostitelj: soba.igralci[0]?.zeton });
+    for (const ig of soba.igralci) soba.clani.push({ zeton: ig.zeton, ime: ig.ime, serij: 0, zmag: 0, nivojev: 0, skupaj: 0 });
+  }
+  if (soba.ugankVseh !== I.NIVOJI.length) {
+    // Nova izdaja ima druge uganke, zato začete serije ni mogoče nadaljevati. Lestvica ostane.
+    novaIgra(soba);
+    soba.ugankVseh = I.NIVOJI.length;
+    if (soba.skupina >= I.SKUPINE.length) soba.skupina = -1;
+  } else if (Date.now() - soba.dejavnost > PREMOR_MS) poPremoru(soba);
   for (const ig of soba.igralci) ig.odsotenOd = ig.poteza = Date.now();
   sobe.set(soba.koda, soba);
   return soba;
@@ -1032,11 +1132,19 @@ const UTRIP_MS = 3000;
 const TISINA_MS = 12000;
 const NASTAVITVE = window.PEER_NASTAVITVE ?? {};
 const Peer = window.Peer ?? window.peerjs.Peer;
-const NI_GOSTITELJA = 'Sobe ni mogoče najti. Preveri kodo in ali ima gostitelj igro odprto.';
+const NI_GOSTITELJA = 'Vodja sobe še ni odprl ali pa koda ni prava.';
 
+// Sobe, ki jih vodi ta brskalnik, ostanejo shranjene, da se igra lahko nadaljuje drug dan.
+const KLJUC = 'zb_soba_';
 const shramba = {
-  beri() { try { return localStorage.getItem('zb_gostim'); } catch { return null; } },
-  pisi(v) { try { v === null ? localStorage.removeItem('zb_gostim') : localStorage.setItem('zb_gostim', v); } catch {} },
+  beri(koda) { try { return localStorage.getItem(KLJUC + koda); } catch { return null; } },
+  pisi(koda, v) { try { v === null ? localStorage.removeItem(KLJUC + koda) : localStorage.setItem(KLJUC + koda, v); } catch {} },
+  sobe() {
+    try {
+      return Object.keys(localStorage).filter(k => k.startsWith(KLJUC)).map(k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } })
+        .filter(s => s?.koda && s.clani).sort((a, b) => b.dejavnost - a.dejavnost);
+    } catch { return []; }
+  },
 };
 const pocakaj = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1103,6 +1211,8 @@ async function ustvari(telo) {
       if (e.type === 'unavailable-id') continue;
       throw new Error('Sobe ni mogoče odpreti. Preveri internetno povezavo in poskusi znova.');
     }
+    // Nikoli igrane sobe brez povabljenih ni vredno hraniti.
+    for (const s of shramba.sobe()) if (!s.serij && s.nivo < 0 && s.clani.length < 2) shramba.pisi(s.koda, null);
     try { S.ukazi.ustvari({ ...telo, koda }); } catch (e) { peer.destroy(); throw e; }
     gosti(koda, peer);
     return { koda };
@@ -1113,27 +1223,28 @@ async function ustvari(telo) {
 function zapriSobo() {
   const g = gost;
   gost = null;
-  S.sobe.delete(g.koda);
-  shramba.pisi(null);
-  for (const c of g.povezave) if (c.open) c.send({ dogodek: 'izgubljeno', podatki: { napaka: 'Gostitelj je zaprl sobo.' } });
+  S.sobe.delete(g.koda); // Shranjena ostane, zato jo lahko vodja kasneje spet odpre.
+  for (const c of g.povezave) if (c.open) c.send({ dogodek: 'izgubljeno', podatki: { napaka: 'Vodja je zaprl sobo. Ko jo spet odpre, se vrni z isto povezavo ali kodo.' } });
   setTimeout(() => g.peer.destroy(), 1000);
 }
 
-S.obObjavi(soba => { if (gost?.koda === soba.koda) shramba.pisi(S.shrani(soba)); });
+S.obObjavi(soba => { if (gost?.koda === soba.koda) shramba.pisi(soba.koda, S.shrani(soba)); });
 setInterval(S.pospravi, S.PREGLED_MS);
 
-// Po osvežitvi strani gostitelj nadaljuje isto sobo.
+// Po osvežitvi strani ali naslednji dan gostitelj nadaljuje isto sobo.
 let obnavljanje = null;
 function obnoviSobo(koda) {
-  const niz = shramba.beri();
-  let soba = null;
-  try { if (niz && JSON.parse(niz).koda === koda) soba = S.obnovi(niz); } catch {}
-  if (!soba) return null;
+  if (!shramba.beri(koda)) return null;
+  if (gost) zapriSobo();
   return (async () => {
     for (let i = 0; i < 20; i++) {
-      try { gosti(koda, await odpriPeer(PREDPONA + koda)); return; } catch { await pocakaj(3000); }
+      let peer;
+      try { peer = await odpriPeer(PREDPONA + koda); } catch { await pocakaj(3000); continue; }
+      // Bere se šele zdaj, ker je sobo do tega trenutka lahko vodil drug zavihek.
+      try { S.obnovi(shramba.beri(koda)); } catch (e) { peer.destroy(); throw e; }
+      gosti(koda, peer);
+      return;
     }
-    S.sobe.delete(koda);
     throw new Error('Sobe ni bilo mogoče obnoviti.');
   })();
 }
@@ -1255,7 +1366,15 @@ class Tok extends EventTarget {
   close() { this.readyState = 2; this.zapri?.(); this.zapri = null; }
 }
 
-window.NEPOSREDNO = { klic, tok: (koda, zeton) => new Tok(koda, zeton), gostim: () => !!gost };
+window.NEPOSREDNO = {
+  klic, tok: (koda, zeton) => new Tok(koda, zeton), gostim: () => !!gost, NI_GOSTITELJA,
+  shranjene: () => shramba.sobe().map(s => ({
+    koda: s.koda, imena: s.clani.map(c => c.ime), dejavnost: s.dejavnost,
+    serija: s.serij + 1, nivo: s.arhivirano ? 0 : s.nivo + (s.faza === 'igra' ? 0 : 1),
+  })),
+  jeShranjena: koda => !!shramba.beri(koda),
+  izbrisi: koda => shramba.pisi(koda, null),
+};
 
 },
 };
@@ -1292,6 +1411,8 @@ if (!zeton) {
 
 let koda = null, tok = null, s = null, izbran = null, polja = null, celice = [], cakajocih = 0, vrsta = Promise.resolve();
 let zacetek = 0, obvestiloUra, ponovno;
+let povezanaSoba = null; // Soba, ki je na tej strani že poslala stanje.
+let cakamSobo = null; // Soba, v katero želi nov igralec, a je vodja še ni odprl.
 let ogledano = false; // Igralec je po koncu nivoja že pritisnil Naprej.
 
 // ---------- zvok ----------
@@ -1339,19 +1460,55 @@ function dejanje(telo) {
   });
 }
 function povezi(k) {
-  koda = k; s = null; shramba.pisi('koda', k);
+  koda = k; s = null; cakamSobo = null; shramba.pisi('koda', k); shramba.pisi('zadnja', k);
+  if (povezanaSoba !== k) pokaziCakanje(k, NEPOSREDNO_shranjena(k) ? 'Odpiram sobo …' : 'Povezujem …');
   history.replaceState(null, '', '#' + k);
   tok?.close(); clearTimeout(ponovno);
   tok = window.NEPOSREDNO ? NEPOSREDNO.tok(k, zeton) : new EventSource(`tok?koda=${encodeURIComponent(k)}&zeton=${zeton}`);
   tok.addEventListener('stanje', e => { $('veza').hidden = true; sprejmi(JSON.parse(e.data)); });
-  tok.addEventListener('izgubljeno', e => { domov(); obvesti(JSON.parse(e.data).napaka); });
+  tok.addEventListener('izgubljeno', e => {
+    // Kdor v sobi ni zapisan, se mora naslednjič pridružiti z imenom.
+    if (povezanaSoba !== k) shramba.pisi('zadnja', null);
+    domov(); obvesti(JSON.parse(e.data).napaka);
+  });
   tok.addEventListener('drugje', () => { tok.close(); $('veza').textContent = 'Igra je odprta v drugem oknu.'; $('veza').hidden = false; });
   tok.onerror = () => {
-    $('veza').textContent = 'Povezava je prekinjena, ponovno povezujem …'; $('veza').hidden = false;
-    if (tok.readyState === 2) ponovno = setTimeout(() => koda && povezi(koda), 2500);
+    const prvic = povezanaSoba !== koda;
+    if (prvic && window.NEPOSREDNO) pokaziCakanje(koda);
+    else { $('veza').textContent = 'Povezava je prekinjena, ponovno povezujem …'; $('veza').hidden = false; }
+    if (tok.readyState === 2) ponovno = setTimeout(() => koda && povezi(koda), prvic ? 5000 : 2500);
   };
 }
+const NEPOSREDNO_shranjena = k => !!window.NEPOSREDNO?.jeShranjena(k);
+function pokaziCakanje(k, opis) {
+  // Med ponovnimi poskusi besedilo ne sme utripati.
+  if (opis && !$('cakanje').hidden && $('cNaslov').dataset.k === k) return;
+  $('cNaslov').dataset.k = k; $('cNaslov').textContent = `Soba ${k}`;
+  $('cOpis').textContent = opis ?? (NEPOSREDNO_shranjena(k)
+    ? 'Sobe še ni mogoče odpreti, poskušam znova. Preveri internet in ali je igra odprta še v drugem zavihku.'
+    : 'Čakamo, da vodja odpre sobo. Ko jo odpre, vstopiš samodejno. Če traja predolgo, preveri kodo. Če si vodja ti, odpri igro v brskalniku, v katerem si sobo ustvaril.');
+  pokazi('cakanje');
+}
+function narisiShranjene() {
+  const sobe = window.NEPOSREDNO?.shranjene() ?? [];
+  $('shranjene').hidden = !sobe.length;
+  $('ustvari').className = sobe.length ? 'tih' : 'glavni';
+  $('shranjene').replaceChildren(...sobe.map(x => {
+    const v = el('div', 'vrsta'), g = el('button', 'glavni', `Nadaljuj sobo ${x.koda}`), b = el('button', 'tih', 'Izbriši');
+    g.type = b.type = 'button';
+    const dan = new Date(x.dejavnost).toLocaleDateString('sl-SI', { day: 'numeric', month: 'numeric' });
+    g.append(el('small', '', `${x.serija}. serija${x.nivo > 0 ? `, ${x.nivo + 1}. nivo` : ''}, nazadnje ${dan}`), el('small', '', x.imena.slice(0, 4).join(', ') + (x.imena.length > 4 ? ' …' : '')));
+    g.onclick = () => povezi(x.koda);
+    b.onclick = () => {
+      if (b.dataset.res) { NEPOSREDNO.izbrisi(x.koda); return narisiShranjene(); }
+      b.dataset.res = '1'; b.textContent = 'Res izbrišem?';
+      setTimeout(() => { b.dataset.res = ''; b.textContent = 'Izbriši'; }, 3500);
+    };
+    v.append(g, b); return v;
+  }));
+}
 function domov() {
+  povezanaSoba = null; cakamSobo = null;
   tok?.close(); clearTimeout(ponovno); tok = null; koda = null; s = null; polja = null; celice = [];
   shramba.pisi('koda', null); history.replaceState(null, '', location.pathname);
   $('veza').hidden = $('odstevanje').hidden = true; $('povabljen').hidden = true; $('izbira').hidden = false;
@@ -1360,8 +1517,11 @@ function domov() {
 function sprejmi(novo) {
   if (!koda || (s && novo.v < s.v)) return;
   const prej = s; s = novo;
+  // Po vrnitvi v sobo so najprej na vrsti rezultati, ne stara plošča.
+  const vrnitev = povezanaSoba !== koda && s.faza === 'rezultati';
+  povezanaSoba = koda;
   const novKrog = !prej || prej.nivo !== s.nivo || prej.faza !== s.faza;
-  if (novKrog) { izbran = null; ogledano = false; potrdiResitev(false); }
+  if (novKrog) { izbran = null; ogledano = vrnitev; potrdiResitev(false); }
   zacetek = performance.now() + s.jaz.doZacetka - s.jaz.preteklo;
   // Med čakanjem na odgovor pokažemo že narejene poteze, razen če se je začel nov nivo.
   if (novKrog || !cakajocih) polja = s.jaz.polja;
@@ -1379,7 +1539,8 @@ function ozadje(ime, jasna) {
 function pokazi(id) {
   const slika = id === 'igra' && /^[a-z]+$/.test(s?.slika) ? s.slika : null;
   ozadje(slika ?? 'ozadje', !!slika);
-  for (const x of ['uvod', 'cakalnica', 'igra', 'rezultati']) $(x).hidden = x !== id; }
+  if (id === 'uvod') { narisiShranjene(); $('kodaVnos').value ||= shramba.beri('zadnja') ?? ''; }
+  for (const x of ['uvod', 'cakanje', 'cakalnica', 'igra', 'rezultati']) $(x).hidden = x !== id; }
 function el(oznaka, razred, besedilo) {
   const e = document.createElement(oznaka);
   if (razred) e.className = razred;
@@ -1400,8 +1561,21 @@ function narisi() {
   else narisiRezultate();
   tiktak();
 }
+function narisiLestvico(id) {
+  const d = $(id).querySelector('.lestvica'), l = s.lestvica ?? [];
+  d.hidden = !l.length;
+  d.querySelector('ol').replaceChildren(...l.map((c, i) => {
+    const li = el('li', c.jaz ? 'jaz' : '');
+    li.append(el('span', 'st', i + 1 + '.'), el('span', 'ime', c.ime), el('small', 'st', `zmage ${c.zmag}/${c.serij}, povprečje ${c.povprecje}`));
+    return li;
+  }));
+}
+// Kdor sobo gosti, jo ob odhodu zapre za vse, vendar ostane shranjena.
+const napisZapusti = () => window.NEPOSREDNO?.gostim() ? 'Končaj za danes' : 'Zapusti sobo';
+function narisiZapusti() { for (const g of document.querySelectorAll('.zapusti')) if (!g.dataset.res) g.textContent = napisZapusti(); }
 function narisiCakalnico() {
-  pokazi('cakalnica');
+  pokazi('cakalnica'); narisiLestvico('cakalnica'); narisiZapusti();
+  $('zacni').textContent = `Začni ${s.serija}. serijo`;
   $('koda').textContent = s.koda;
   $('seznam').replaceChildren(...s.igralci.map(ig => vrstica(ig, ig.vodja ? 'vodja sobe' : ig.naVezi ? '' : 'ni na vezi')));
   $('gostitelj').hidden = !window.NEPOSREDNO?.gostim();
@@ -1470,17 +1644,19 @@ function narisiIgro() {
   }));
 }
 function narisiRezultate() {
-  pokazi('rezultati');
+  pokazi('rezultati'); narisiLestvico('rezultati'); narisiZapusti();
   const zadnji = s.nivo === s.nivojev;
-  $('rNaslov').textContent = `${s.nivo}. ${s.naslov}: rezultati`;
+  $('rNaslov').textContent = s.premor ? `Nadaljujemo ${s.serija}. serijo` : `${s.nivo}. ${s.naslov}: rezultati`;
+  $('rNivo').hidden = s.premor;
+  $('rSerija').textContent = zadnji ? `Konec ${s.serija}. serije` : `${s.serija}. serija, po ${s.nivo}. nivoju od ${s.nivojev}`;
   const reseni = s.igralci.filter(p => p.cas !== null).sort((a, b) => a.cas + a.poteze - b.cas - b.poteze);
   const ostali = s.igralci.filter(p => p.cas === null);
   $('rNivo').replaceChildren(...reseni.map((ig, i) => vrstica(ig, `${ig.zResitvijo ? `${ig.cas - s.pribitek} + ${s.pribitek} s` : `${ig.cas} s`} + ${ig.poteze} potez = ${ig.cas + ig.poteze}`, i + 1)), ...ostali.map(ig => vrstica(ig, 'nerešeno')));
   const sk = [...s.igralci].sort((a, b) => b.nivojev - a.nivojev || a.skupaj - b.skupaj);
   $('rSkupaj').replaceChildren(...sk.map((ig, i) => vrstica(ig, `rešeni nivoji: ${ig.nivojev}, seštevek ${ig.skupaj}`, i + 1)));
-  $('naprej').hidden = !jazVodja(); $('naprej').textContent = zadnji ? 'Nova igra' : `Začni ${s.nivo + 1}. nivo`;
-  $('druga').hidden = !jazVodja() || zadnji; $('druga').textContent = $('druga').dataset.res ? 'Rezultati se izbrišejo. Tapni še enkrat' : 'Izberi drugo skupino';
-  $('cakaVodjo2').hidden = jazVodja(); $('cakaVodjo2').textContent = zadnji ? 'Konec igre. Novo lahko začne vodja sobe.' : 'Naslednji nivo začne vodja sobe.';
+  $('naprej').hidden = !jazVodja(); $('naprej').textContent = zadnji ? 'Naslednja serija' : `Začni ${s.nivo + 1}. nivo`;
+  $('druga').hidden = !jazVodja() || zadnji; $('druga').textContent = $('druga').dataset.res ? 'Rezultati te serije se izbrišejo. Tapni še enkrat' : 'Izberi drugo skupino';
+  $('cakaVodjo2').hidden = jazVodja(); $('cakaVodjo2').textContent = zadnji ? 'Konec serije. Naslednjo začne vodja sobe, danes ali drug dan.' : 'Naslednji nivo začne vodja sobe.';
 }
 function tiktak() {
   if (!s || s.faza !== 'igra') { $('odstevanje').hidden = true; return; }
@@ -1589,16 +1765,31 @@ async function vstop(pot, k) {
   const ime = $('ime').value.trim();
   if (!ime) { obvesti('Vpiši svoje ime.'); $('ime').focus(); return; }
   shramba.pisi('ime', ime);
+  k = k?.trim().toUpperCase();
+  if (pot === 'pridruzi' && NEPOSREDNO_shranjena(k)) return povezi(k);
   const gumbi = ['ustvari', 'pridruzi', 'vstopi'].map($);
   gumbi.forEach(g => g.disabled = true);
-  try { povezi((await klic(pot, { ime, koda: k })).koda); } catch (e) { obvesti(e.message); }
+  cakamSobo = k ?? null;
+  for (;;) {
+    try {
+      const o = await klic(pot, { ime, koda: k });
+      if (pot === 'ustvari' || cakamSobo === k) povezi(o.koda);
+    } catch (e) {
+      if (pot === 'pridruzi' && window.NEPOSREDNO && e.message === NEPOSREDNO.NI_GOSTITELJA) {
+        if (cakamSobo === k) pokaziCakanje(k);
+        await new Promise(r => setTimeout(r, 5000));
+        if (cakamSobo === k) continue;
+      } else { if (!$('cakanje').hidden) domov(); obvesti(e.message); }
+    }
+    break;
+  }
   gumbi.forEach(g => g.disabled = false);
 }
 $('ustvari').onclick = () => vstop('ustvari');
 $('pridruzi').onclick = () => vstop('pridruzi', $('kodaVnos').value);
 $('kodaVnos').onkeydown = e => { if (e.key === 'Enter') $('pridruzi').click(); };
 $('vstopi').onclick = () => vstop('pridruzi', $('vstopi').dataset.koda);
-$('brezKode').onclick = domov;
+$('brezKode').onclick = $('cNazaj').onclick = domov;
 $('zacni').onclick = () => dejanje({ vrsta: 'naprej' });
 $('kRezultatom').onclick = () => { ogledano = true; narisi(); scrollTo(0, 0); };
 $('naprej').onclick = () => dejanje({ vrsta: s.nivo === s.nivojev ? 'znova' : 'naprej' });
@@ -1614,10 +1805,10 @@ $('resi').onclick = () => {
 };
 for (const g of document.querySelectorAll('.zapusti')) g.onclick = async () => {
   if (window.NEPOSREDNO?.gostim() && !g.dataset.res) {
-    g.dataset.res = '1'; g.textContent = 'Zaprem sobo za vse? Tapni še enkrat';
-    return setTimeout(() => { g.dataset.res = ''; g.textContent = 'Zapusti sobo'; }, 3500);
+    g.dataset.res = '1'; g.textContent = 'Zaprem za vse in shranim? Tapni še enkrat';
+    return setTimeout(() => { g.dataset.res = ''; g.textContent = napisZapusti(); }, 3500);
   }
-  g.dataset.res = ''; g.textContent = 'Zapusti sobo';
+  g.dataset.res = '';
   const k = koda; tok?.close(); try { await klic('dejanje', { koda: k, vrsta: 'zapusti' }); } catch {} domov();
 };
 async function deli() {
@@ -1642,7 +1833,7 @@ $('ime').value = shramba.beri('ime') || '';
 function izNaslova() {
   const k = location.hash.slice(1).toUpperCase(), prej = shramba.beri('koda');
   if (/^[A-Z]{4}$/.test(k) && k !== koda) {
-    if (k === prej) return povezi(k);
+    if (k === prej || k === shramba.beri('zadnja') || NEPOSREDNO_shranjena(k)) return povezi(k);
     if (koda) domov();
     $('vstopi').dataset.koda = k; $('vstopi').textContent = `Vstopi v sobo ${k}`;
     $('povabljen').hidden = false; $('izbira').hidden = true;
