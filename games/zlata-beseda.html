@@ -48,10 +48,12 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 .st{font-variant-numeric:tabular-nums}
 #igra{display:flex;flex-direction:column;gap:12px;padding:10px 0}
 .glava,#tekma,#cakam{background:var(--ozadje);border-radius:12px;padding:10px 12px}
-.glava{display:flex;align-items:center;gap:12px}
-.glava div:first-child{flex:1}
-.glava p{color:var(--bleda);font-size:15px;line-height:1.25}
-.glava h2{font-size:19px}
+.glava{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.opis{flex:1 1 380px;font-size:clamp(20px,2.6vw,27px);line-height:1.2}
+.opis h2,.opis p{display:inline;font-size:inherit;line-height:inherit}
+.opis p{font-weight:600}
+.stevci{display:flex;gap:16px;flex:0 1 auto}
+@media(max-width:640px){.stevci{flex:1 1 100%;justify-content:space-between}}
 .stevec{text-align:center;font-size:24px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
 .stevec small{display:block;font-size:13px;font-weight:500;color:var(--bleda)}
 .stevec.zl{color:var(--zlata)}
@@ -67,14 +69,17 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 .nacin{display:flex;align-items:center;gap:6px;background:var(--ozadje);border-radius:12px;padding:6px 6px 6px 12px}
 .nacin span{flex:1;font-size:15px;font-weight:600}
 .nacin button{width:auto;min-height:44px;padding:4px 16px;font-size:15px}
+#resi{background:var(--rdeca);color:#fff;line-height:1.15}
+#resi small{display:block;font-size:12px;font-weight:600}
+@media(max-width:480px){#igra .nacin{padding:6px}#igra .nacin span{display:none}#igra .nacin button{flex:1;padding:4px 6px}}
 .nacin button[aria-pressed=true]{background:var(--zlata);color:var(--temna)}
 #cakalnica .nacin{margin-top:20px;border:1px solid var(--rob)}
 #pomoci{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#pomoci button{padding:6px 2px;font-size:14px;line-height:1.2;background:var(--zlata);color:var(--temna)}
-#pomoci button:disabled{background:var(--plosca);color:#9db3da;opacity:1}
+#pomoci button{padding:6px 2px;font-size:14px;line-height:1.2;background:#8df09a;color:var(--temna);animation:utrip 2.4s ease-in-out infinite}
+#pomoci button:disabled{background:#b9bdc4;color:#3f444d;opacity:1;animation:none}
+@keyframes utrip{50%{background:#4cc763;box-shadow:0 0 0 4px rgba(141,240,154,.6)}}
 #pomoci b{display:block;font-size:13px;font-weight:600}
 #tekma{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;margin:0}
-#koncaj{background:var(--ozadje)}
 #kRezultatom:disabled{background:var(--plosca);color:#9db3da;opacity:1}
 #tekma li{display:block;border:0;padding:2px 0;font-size:15px}
 #tekma .v{display:flex;gap:8px}
@@ -89,10 +94,10 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 .napis{color:var(--zlata);font-weight:700;text-align:center}
 @media(orientation:landscape) and (max-height:520px){
  main{padding:6px 12px}
- #igra:not([hidden]){display:grid;grid-template:"g g" auto "c c" auto "p h" auto "p n" auto "p t" 1fr "p k" auto / minmax(0,1fr) 216px;gap:6px 12px;padding:0}
- .glava{grid-area:g;padding:4px 12px}#cakam{grid-area:c;padding:2px}#tekma{padding:6px 10px}#pomoci,#kRezultatom{grid-area:h}#pomoci{grid-template-columns:1fr 1fr}#koncaj{grid-area:k;min-height:40px;font-size:14px;padding:4px}
+ #igra:not([hidden]){display:grid;grid-template:"g g" auto "c c" auto "p h" auto "p n" auto "p t" 1fr / minmax(0,1fr) 216px;gap:6px 12px;padding:0}
+ .glava{grid-area:g;padding:4px 12px;flex-wrap:nowrap}.opis{flex:1;font-size:17px}.stevci{flex:none}.stevec{font-size:20px}#cakam{grid-area:c;padding:2px}#tekma{padding:6px 10px}#pomoci,#kRezultatom{grid-area:h}#pomoci{grid-template-columns:1fr 1fr}
  #polje{grid-area:p;align-content:start;grid-auto-rows:calc((100vh - 96px)/5)}#cakam:not([hidden])~#polje{grid-auto-rows:calc((100vh - 128px)/5)}#polje button{font-size:26px}
- #igra .nacin{grid-area:n;padding:0;background:none}#igra .nacin span{display:none}#igra .nacin button{flex:1;min-height:40px;padding:2px;font-size:14px}
+ #igra .nacin{grid-area:n;padding:0;background:none;flex-wrap:wrap}#igra .nacin #resi{flex:1 0 100%}#resi small{display:inline}#igra .nacin span{display:none}#igra .nacin button{flex:1;min-height:40px;padding:2px;font-size:14px}
  #pomoci button{min-height:42px;padding:2px}#tekma{grid-area:t;grid-template-columns:1fr 1fr;gap:2px 10px;align-content:start}#tekma li{font-size:13px}#tekma .crta{height:4px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -117,7 +122,8 @@ li small,.opomba{color:var(--bleda);font-size:15px}
     <summary>Navodila</summary>
     <p>Pri načinu Klik tapni dve črki, da zamenjata mesti. Pri načinu Vlečenje črko s prstom ali miško povleci na drugo. Način izbereš zase in ga lahko med igro kadarkoli zamenjaš.</p>
     <p>Zelena črka je na pravem mestu. Zmaga, kdor ima najmanjši seštevek časa v sekundah in števila potez.</p>
-    <p>Rešena uganka ostane na zaslonu. Ko nivo končajo vsi, tapni Naprej za rezultate.</p>
+    <p>Rešena uganka ostane na zaslonu. Ko nivo končajo vsi, tapni Naprej za rezultate. Kdor 5 minut ne naredi nobene poteze, ostalih ne zadržuje več.</p>
+    <p><b>REŠITEV.</b> Če ne gre, tapni gumb dvakrat. Pokaže se rešitev, nivo je zate končan, k času pa se prišteje 300 sekund. Ostali igrajo naprej.</p>
     <p>Vodja sobe izbere skupino ugank ali vse skupine. Črke so vsakič drugače premešane, a za vse v sobi enako.</p>
     <p>Na začetku vsakega nivoja dobiš 4 zlate točke (ZT). Z njimi kupiš pomoč: najprej tapni črko, nato pomoč.</p>
     <p><b>Premakni, 3 ZT.</b> Izbrana črka gre na svoje pravo mesto.</p>
@@ -139,17 +145,17 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 </section>
 
 <section id="igra" hidden>
-  <div class="glava"><div><h2 id="naslov"></h2><p id="namig"></p></div>
+  <div class="glava"><div class="opis"><h2 id="naslov"></h2> <p id="namig"></p></div>
+    <div class="stevci"><div class="stevec"><span id="imeSobe"></span><small>soba</small></div>
     <div class="stevec"><span id="cas">0</span><small>sekund</small></div>
     <div class="stevec"><span id="poteze">0</span><small>potez</small></div>
-    <div class="stevec zl"><span id="zlate">0</span><small>zlatih</small></div></div>
+    <div class="stevec zl"><span id="zlate">0</span><small>zlatih</small></div></div></div>
   <p class="napis" id="cakam" hidden></p>
   <div id="polje"></div>
   <div id="pomoci"></div>
-  <div class="nacin" role="group" aria-label="Premikanje črk"><span>Premikanje črk</span><button type="button" data-nacin="klik">Klik</button><button type="button" data-nacin="vleci">Vlečenje</button></div>
+  <div class="nacin" role="group" aria-label="Premikanje črk"><span>Premikanje črk</span><button type="button" id="resi">REŠITEV <small>+ 300 sekund</small></button><button type="button" data-nacin="klik">Klik</button><button type="button" data-nacin="vleci">Vlečenje</button></div>
   <button class="glavni" id="kRezultatom" hidden>Naprej</button>
   <ol id="tekma"></ol>
-  <button class="tih" id="koncaj">Končaj nivo za vse</button>
 </section>
 
 <section id="rezultati" class="ozka" hidden>
@@ -633,6 +639,7 @@ const NIVOJI = PODATKI.flatMap((s, skupina) => s.uganke.map(u => ({
 const DELEZ_PRAVILNIH = 0.2;
 const CENE = { premakni: 3, zamenjaj: 6, kombo: 9, vrstica: 12 };
 const ZLATE_NA_NIVO = 4;
+const PRIBITEK_RESITVE = 300; // sekund, če igralec pogleda rešitev
 
 function premesaj(t) {
   for (let i = t.length - 1; i > 0; i--) {
@@ -724,7 +731,12 @@ function pomoc(p, vrsta, i, zlate) {
   return cena;
 }
 
-module.exports = { NIVOJI, resitev, SKUPINE, premesaj, zmesaj, CENE, ZLATE_NA_NIVO, novaPlosca, stanje, zamenjajCrki, pomoc, jePolje, jePravilno };
+// Vse črke postavi na pravo mesto.
+function pokaziResitev(p) {
+  p.crke = [...resitev(p)];
+}
+
+module.exports = { PRIBITEK_RESITVE, pokaziResitev, NIVOJI, resitev, SKUPINE, premesaj, zmesaj, CENE, ZLATE_NA_NIVO, novaPlosca, stanje, zamenjajCrki, pomoc, jePolje, jePravilno };
 
 },
 './soba.js': (module, require) => {
@@ -739,6 +751,8 @@ const NAJVEC_IGRALCEV = 10;
 const NAJVEC_SOB = 300;
 const ODSTEVANJE_MS = Number(okolje.ODSTEVANJE_MS ?? 5000);
 const ODSOTEN_MS = Number(okolje.ODSOTEN_MS ?? 45000);
+// Kdor tako dolgo ne naredi poteze, ne zadržuje tistih, ki so nivo že končali.
+const NEDEJAVEN_MS = Number(okolje.NEDEJAVEN_MS ?? 5 * 60 * 1000);
 const NIVOJEV_V_IGRI = 10;
 const SOBA_POTECE_MS = 2 * 60 * 60 * 1000;
 
@@ -775,7 +789,7 @@ const prisoten = ig => naVezi(ig) || Date.now() - ig.odsotenOd < ODSOTEN_MS;
 function dodajIgralca(soba, zeton, ime) {
   const ig = {
     id: ++soba.stevec, zeton, ime, tok: null, odsotenOd: Date.now(),
-    zlate: 0, plosca: null, zacetek: 0, cas: null, rezultati: [],
+    zlate: 0, plosca: null, zacetek: 0, poteza: 0, cas: null, zResitvijo: false, rezultati: [],
   };
   soba.igralci.push(ig);
   if (soba.faza === 'igra') zacniPlosco(soba, ig, Math.max(soba.zacetek, Date.now()));
@@ -788,8 +802,9 @@ function zacniPlosco(soba, ig, zacetek) {
   if (!ig.plosca && !ig.rezultati.length) ig.zlate = I.ZLATE_NA_NIVO * soba.nivo;
   ig.zlate += I.ZLATE_NA_NIVO;
   ig.plosca = I.novaPlosca(soba.uganke[soba.nivo], soba.crke);
-  ig.zacetek = zacetek;
+  ig.zacetek = ig.poteza = zacetek;
   ig.cas = null;
+  ig.zResitvijo = false;
 }
 
 // Uganke za eno igro: iz izbrane skupine ali po ena iz vsake (skupina -1).
@@ -822,7 +837,9 @@ function novaIgra(soba) {
 function preveriKonec(soba) {
   if (soba.faza !== 'igra') return;
   const tu = soba.igralci.filter(prisoten);
-  if (tu.length && tu.every(ig => ig.cas !== null)) soba.faza = 'rezultati';
+  const nedejaven = ig => Date.now() - ig.poteza > NEDEJAVEN_MS;
+  const kdoKoncal = soba.igralci.some(ig => ig.cas !== null);
+  if (tu.length && tu.every(ig => ig.cas !== null || (kdoKoncal && nedejaven(ig)))) soba.faza = 'rezultati';
 }
 
 function dolociVodjo(soba) {
@@ -839,9 +856,9 @@ function pogled(soba, jaz) {
   return {
     v: soba.v, koda: soba.koda, faza: soba.faza, nivo: soba.nivo + 1, nivojev: soba.uganke.length,
     skupina: soba.skupina, skupine: soba.faza === 'cakalnica' ? I.SKUPINE : undefined, nivojevVIgri: NIVOJEV_V_IGRI,
-    naslov: n?.naslov, namig: n?.namig, slika: n?.slika, cene: I.CENE,
+    naslov: n?.naslov, namig: n?.namig, slika: n?.slika, cene: I.CENE, pribitek: I.PRIBITEK_RESITVE,
     jaz: {
-      id: jaz.id, zlate: jaz.zlate, cas: jaz.cas,
+      id: jaz.id, zlate: jaz.zlate, cas: jaz.cas, zResitvijo: jaz.zResitvijo,
       doZacetka: Math.max(0, jaz.zacetek - zdaj), preteklo: Math.max(0, zdaj - jaz.zacetek),
       poteze: p?.poteze ?? 0, zadnjaPomoc: p?.zadnjaPomoc ?? null,
       // Med igro rešitve ne pošiljamo, le oznako, katera polja so že pravilna. Po koncu nivoja jo vidijo vsi.
@@ -851,7 +868,7 @@ function pogled(soba, jaz) {
       const s = ig.plosca ? I.stanje(ig.plosca) : { pravilnih: 0, vseh: 0 };
       return {
         id: ig.id, ime: ig.ime, vodja: ig.id === soba.vodja, naVezi: naVezi(ig),
-        pravilnih: s.pravilnih, vseh: s.vseh, poteze: ig.plosca?.poteze ?? 0, cas: ig.cas,
+        pravilnih: s.pravilnih, vseh: s.vseh, poteze: ig.plosca?.poteze ?? 0, cas: ig.cas, zResitvijo: ig.zResitvijo,
         nivojev: ig.rezultati.length,
         skupaj: ig.rezultati.reduce((v, r) => v + r, 0),
       };
@@ -924,23 +941,24 @@ const ukazi = {
       vodja();
       if (!Number.isInteger(skupina) || skupina < -1 || skupina >= I.SKUPINE.length) throw new Napaka('Te skupine ni.');
       if (soba.faza === 'cakalnica') soba.skupina = skupina;
-    } else if (vrsta === 'koncaj') {
-      vodja();
-      if (soba.faza === 'igra') soba.faza = 'rezultati';
     } else if (vrsta === 'znova') {
       vodja();
       if (soba.faza === 'rezultati') novaIgra(soba);
-    } else if (vrsta === 'menjaj' || vrsta === 'pomoc') {
+    } else if (vrsta === 'menjaj' || vrsta === 'pomoc' || vrsta === 'resitev') {
       if (soba.faza !== 'igra' || ig.cas !== null || Date.now() < ig.zacetek) throw new Napaka('Zdaj ne moreš igrati.');
       if (vrsta === 'menjaj') {
         if (!I.zamenjajCrki(ig.plosca, a, b)) throw new Napaka('Te zamenjave ni mogoče narediti.');
+      } else if (vrsta === 'resitev') {
+        I.pokaziResitev(ig.plosca);
+        ig.zResitvijo = true;
       } else {
         const cena = I.pomoc(ig.plosca, pomoc, a, ig.zlate);
         if (!cena) throw new Napaka('Ta pomoč tukaj ni mogoča.');
         ig.zlate -= cena;
       }
+      ig.poteza = Date.now();
       if (I.stanje(ig.plosca).konec) {
-        ig.cas = Math.floor((Date.now() - ig.zacetek) / 1000);
+        ig.cas = Math.floor((Date.now() - ig.zacetek) / 1000) + (ig.zResitvijo ? I.PRIBITEK_RESITVE : 0);
         ig.rezultati.push(ig.cas + ig.plosca.poteze);
       }
     } else throw new Napaka('Neznan ukaz.');
@@ -974,7 +992,7 @@ function pospravi() {
     }
     const odsotni = soba.igralci.filter(ig => !prisoten(ig));
     if (soba.faza === 'cakalnica' && odsotni.length) odsotni.forEach(ig => odstrani(soba, ig));
-    else if (odsotni.length) {
+    else if (soba.faza === 'igra' || odsotni.length) {
       const prej = soba.faza + soba.vodja;
       dolociVodjo(soba); preveriKonec(soba);
       if (soba.faza + soba.vodja !== prej) objavi(soba);
@@ -991,7 +1009,7 @@ function obnovi(niz) {
   if (Date.now() - soba.dejavnost > SOBA_POTECE_MS) return null;
   // Soba iz starejše izdaje igre ima druge uganke.
   if (soba.ugankVseh !== I.NIVOJI.length) return null;
-  for (const ig of soba.igralci) ig.odsotenOd = Date.now();
+  for (const ig of soba.igralci) ig.odsotenOd = ig.poteza = Date.now();
   sobe.set(soba.koda, soba);
   return soba;
 }
@@ -1343,11 +1361,11 @@ function sprejmi(novo) {
   if (!koda || (s && novo.v < s.v)) return;
   const prej = s; s = novo;
   const novKrog = !prej || prej.nivo !== s.nivo || prej.faza !== s.faza;
-  if (novKrog) { izbran = null; ogledano = false; $('koncaj').dataset.res = ''; }
+  if (novKrog) { izbran = null; ogledano = false; potrdiResitev(false); }
   zacetek = performance.now() + s.jaz.doZacetka - s.jaz.preteklo;
   // Med čakanjem na odgovor pokažemo že narejene poteze, razen če se je začel nov nivo.
   if (novKrog || !cakajocih) polja = s.jaz.polja;
-  if (prej && prej.jaz.cas === null && s.jaz.cas !== null && prej.nivo === s.nivo) zaigraj('success');
+  if (prej && prej.jaz.cas === null && s.jaz.cas !== null && prej.nivo === s.nivo && !s.jaz.zResitvijo) zaigraj('success');
   narisi();
 }
 
@@ -1433,11 +1451,11 @@ function narisiIgro() {
     g.classList.toggle('ok', polja[i].ok); g.classList.toggle('izb', i === izbran);
     g.setAttribute('aria-pressed', i === izbran);
   });
-  $('naslov').textContent = `${s.nivo}. ${s.naslov}`; $('namig').textContent = s.namig;
+  $('imeSobe').textContent = s.koda; $('naslov').textContent = `${s.nivo}. ${s.naslov}:`; $('namig').textContent = s.namig;
   $('poteze').textContent = s.jaz.poteze; $('zlate').textContent = s.jaz.zlate;
   const reseno = s.jaz.cas !== null, vsi = s.faza === 'rezultati', konec = reseno || vsi;
   $('cakam').hidden = !konec;
-  $('cakam').textContent = (reseno ? `Rešeno! Rezultat ${s.jaz.cas + s.jaz.poteze}. ` : 'Nivo je končan, to je rešitev. ')
+  $('cakam').textContent = (s.jaz.zResitvijo ? `To je rešitev. Rezultat s pribitkom ${s.pribitek} sekund je ${s.jaz.cas + s.jaz.poteze}. ` : reseno ? `Rešeno! Rezultat ${s.jaz.cas + s.jaz.poteze}. ` : 'Nivo je končan, to je rešitev. ')
     + (!vsi ? 'Čakamo še ostale.' : reseno ? 'Nivo je končan.' : '');
   $('kRezultatom').hidden = !konec; $('kRezultatom').disabled = !vsi;
   if (vsi) $('cas').textContent = s.jaz.cas ?? '–';
@@ -1447,11 +1465,9 @@ function narisiIgro() {
     || (a.cas !== null ? a.cas + a.poteze - b.cas - b.poteze : b.pravilnih - a.pravilnih));
   $('tekma').replaceChildren(...v.map(ig => {
     const li = el('li', (ig.id === s.jaz.id ? 'jaz ' : '') + (ig.naVezi ? '' : 'ni')), a = el('div', 'v'), c = el('div', 'crta'), i = el('i');
-    a.append(el('span', 'ime', ig.ime), el('span', 'st', ig.cas !== null ? `✓ ${ig.cas + ig.poteze}` : `${ig.pravilnih}/${ig.vseh}`));
+    a.append(el('span', 'ime', ig.ime), el('span', 'st', ig.cas !== null ? `${ig.zResitvijo ? 'rešitev' : '✓'} ${ig.cas + ig.poteze}` : `${ig.pravilnih}/${ig.vseh}`));
     i.style.width = (ig.vseh ? 100 * ig.pravilnih / ig.vseh : 0) + '%'; c.append(i); li.append(a, c); return li;
   }));
-  $('koncaj').hidden = vsi || !jazVodja();
-  $('koncaj').textContent = $('koncaj').dataset.res ? 'Res končam? Tapni še enkrat' : 'Končaj nivo za vse';
 }
 function narisiRezultate() {
   pokazi('rezultati');
@@ -1459,7 +1475,7 @@ function narisiRezultate() {
   $('rNaslov').textContent = `${s.nivo}. ${s.naslov}: rezultati`;
   const reseni = s.igralci.filter(p => p.cas !== null).sort((a, b) => a.cas + a.poteze - b.cas - b.poteze);
   const ostali = s.igralci.filter(p => p.cas === null);
-  $('rNivo').replaceChildren(...reseni.map((ig, i) => vrstica(ig, `${ig.cas} s + ${ig.poteze} potez = ${ig.cas + ig.poteze}`, i + 1)), ...ostali.map(ig => vrstica(ig, 'nerešeno')));
+  $('rNivo').replaceChildren(...reseni.map((ig, i) => vrstica(ig, `${ig.zResitvijo ? `${ig.cas - s.pribitek} + ${s.pribitek} s` : `${ig.cas} s`} + ${ig.poteze} potez = ${ig.cas + ig.poteze}`, i + 1)), ...ostali.map(ig => vrstica(ig, 'nerešeno')));
   const sk = [...s.igralci].sort((a, b) => b.nivojev - a.nivojev || a.skupaj - b.skupaj);
   $('rSkupaj').replaceChildren(...sk.map((ig, i) => vrstica(ig, `rešeni nivoji: ${ig.nivojev}, seštevek ${ig.skupaj}`, i + 1)));
   $('naprej').hidden = !jazVodja(); $('naprej').textContent = zadnji ? 'Nova igra' : `Začni ${s.nivo + 1}. nivo`;
@@ -1479,6 +1495,14 @@ function tiktak() {
 setInterval(tiktak, 200);
 
 // ---------- dejanja ----------
+// Rešitev stane 300 sekund, zato jo potrdi šele drugi tap.
+let potrditevUra;
+function potrdiResitev(caka) {
+  clearTimeout(potrditevUra);
+  $('resi').dataset.res = caka ? '1' : '';
+  $('resi').querySelector('small').textContent = caka ? 'tapni še enkrat' : '+ 300 sekund';
+  if (caka) potrditevUra = setTimeout(() => potrdiResitev(false), 3500);
+}
 function tapni(i) {
   if (!s || s.faza !== 'igra' || s.jaz.cas !== null || polja[i].ok) return;
   zaigraj('beep');
@@ -1583,10 +1607,10 @@ $('druga').onclick = () => {
   $('druga').dataset.res = '1'; narisiRezultate();
   setTimeout(() => { $('druga').dataset.res = ''; if (s?.faza === 'rezultati') narisi(); }, 3500);
 };
-$('koncaj').onclick = () => {
-  if ($('koncaj').dataset.res) return dejanje({ vrsta: 'koncaj' });
-  $('koncaj').dataset.res = '1'; narisiIgro();
-  setTimeout(() => { $('koncaj').dataset.res = ''; if (s?.faza === 'igra') narisiIgro(); }, 3500);
+$('resi').onclick = () => {
+  if (!s || s.faza !== 'igra' || s.jaz.cas !== null) return;
+  if (!$('resi').dataset.res) return potrdiResitev(true);
+  potrdiResitev(false); izbran = null; dejanje({ vrsta: 'resitev' });
 };
 for (const g of document.querySelectorAll('.zapusti')) g.onclick = async () => {
   if (window.NEPOSREDNO?.gostim() && !g.dataset.res) {
