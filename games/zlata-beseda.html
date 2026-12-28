@@ -113,6 +113,9 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 .pogovor .prazno{margin:auto}
 .oblak{align-self:flex-start;max-width:85%;padding:6px 12px 8px;border-radius:14px 14px 14px 4px;background:var(--plosca);overflow-wrap:anywhere}
 .oblak.jaz{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--bleda);color:var(--temna)}
+.izbrisi{width:auto;min-height:32px;margin:-6px -8px -6px 4px;padding:4px 8px;background:none;color:inherit;font-size:13px;font-weight:600;text-decoration:underline}
+.izbrisi.res,.izbrisiVsa.res{background:var(--rdeca);color:#fff;text-decoration:none}
+.pogovor .izbrisiVsa{align-self:center;flex:none;width:auto;min-height:38px;padding:4px 14px;font-size:14px}
 .oblak small{display:block;font-size:13px;color:var(--bleda)}.oblak.jaz small{color:var(--temna)}
 #klepet form{display:flex;gap:8px;padding:8px;border-top:1px solid var(--rob)}
 #obvestilo.zgoraj{bottom:auto;top:74px;z-index:6;overflow-wrap:anywhere}
@@ -165,12 +168,12 @@ li small,.opomba{color:var(--bleda);font-size:15px}
   </div>
   <details>
     <summary>Navodila</summary>
-    <p>Črko s prstom ali miško povleci na drugo, da zamenjata mesti. Na ležečem telefonu znak ⛶ odpre igro čez cel zaslon, da so črke večje.</p>
+    <p>Črko povleci na drugo ali pa tapni najprej eno in nato drugo, da zamenjata mesti. Na ležečem telefonu znak ⛶ odpre igro čez cel zaslon, da so črke večje.</p>
     <p>Zelena črka je na pravem mestu. Zmaga, kdor ima najmanjši seštevek časa v sekundah in števila potez.</p>
     <p>Rešena uganka ostane na zaslonu. Ko nivo končajo vsi, tapni Naprej za rezultate. Kdor 5 minut ne naredi nobene poteze, ostalih ne zadržuje več.</p>
     <p><b>REŠITEV.</b> Če ne gre, tapni gumb dvakrat. Pokaže se rešitev, nivo je zate končan, k času pa se prišteje 300 sekund. Ostali igrajo naprej.</p>
     <p><b>Vsak večer naprej.</b> Soba, koda in povezava ostanejo iste. Vodja zapre sobo z gumbom Končaj za danes, naslednjič pa jo odpre z gumbom Nadaljuj v istem brskalniku. Uganke, ki ste jih že igrali, pridejo spet na vrsto šele, ko v skupini zmanjka novih.</p>
-    <p><b>Klepet.</b> Med igro pišeš v polje pod pomočmi, zraven so zadnja sporočila vseh v sobi. Gumb Klepet pod vrstico pokaže še starejša. Sporočila so vidna tudi med reševanjem, zato rešitev ne izdajaj.</p>
+    <p><b>Klepet.</b> Med igro pišeš v polje pod pomočmi, zraven so zadnja sporočila vseh v sobi. Gumb Klepet pod vrstico pokaže še starejša. Sporočila so vidna tudi med reševanjem, zato rešitev ne izdajaj. Svoje sporočilo izbrišeš z Izbriši ob njem, vodja sobe pa lahko izbriše katerokoli ali vsa.</p>
     <p>Na skupni lestvici je prvi, kdor je dobil največ serij. Pri enakem številu odloča nižje povprečje na nivo, zato izpuščen večer ne škodi.</p>
     <p>Vodja sobe izbere skupino ugank ali vse skupine. Črke so vsakič drugače premešane, a za vse v sobi enako.</p>
     <p>Na začetku vsakega nivoja dobiš 4 zlate točke (ZT). Z njimi kupiš pomoč: najprej tapni črko, nato pomoč.</p>
@@ -879,6 +882,24 @@ function dodajSporocilo(soba, ig, besedilo) {
   if (naObjavo) naObjavo(soba);
 }
 
+// Vsak lahko izbriše svoje sporočilo, vodja sobe katerokoli ali vsa do vključno n.
+function izbrisiSporocila(soba, ig, n, vsa) {
+  const jeVodja = soba.vodja === ig.id;
+  if (!Number.isInteger(n)) throw new Napaka('Tega sporočila ni.');
+  if (vsa) {
+    if (!jeVodja) throw new Napaka('To lahko naredi samo vodja sobe.');
+    soba.klepet = soba.klepet.filter(m => m.n > n);
+  } else {
+    const m = soba.klepet.find(x => x.n === n);
+    if (!m) return; // Medtem ga je izbrisal že kdo drug.
+    if (!jeVodja && m.zeton !== ig.zeton) throw new Napaka('Izbrišeš lahko samo svoja sporočila.');
+    soba.klepet = soba.klepet.filter(x => x !== m);
+  }
+  soba.dejavnost = Date.now();
+  for (const x of soba.igralci) x.tok?.poslji('klepet', { vse: true, brisanje: true, sporocila: soba.klepet.map(m => zaIgralca(x, m)) });
+  if (naObjavo) naObjavo(soba);
+}
+
 const naVezi = ig => ig.tok !== null;
 // Kratek izpad (zaklenjen telefon) igralca še ne izloči.
 const prisoten = ig => naVezi(ig) || Date.now() - ig.odsotenOd < ODSOTEN_MS;
@@ -1097,7 +1118,7 @@ const ukazi = {
     objavi(soba);
     return { koda: soba.koda };
   },
-  dejanje({ koda, zeton, vrsta, a, b, pomoc, skupina, besedilo }) {
+  dejanje({ koda, zeton, vrsta, a, b, pomoc, skupina, besedilo, n, vsa }) {
     const soba = najdiSobo(koda);
     const ig = najdiIgralca(soba, zeton);
     const vodja = () => { if (soba.vodja !== ig.id) throw new Napaka('To lahko naredi samo vodja sobe.'); };
@@ -1107,6 +1128,7 @@ const ukazi = {
       return {};
     }
     if (vrsta === 'klepet') { dodajSporocilo(soba, ig, besedilo); return {}; }
+    if (vrsta === 'izbrisiKlepet') { izbrisiSporocila(soba, ig, n, vsa === true); return {}; }
     if (vrsta === 'naprej') {
       vodja();
       if (soba.faza !== 'igra') zacniNivo(soba);
@@ -1695,7 +1717,7 @@ function zgradiPolje() {
   for (let i = 0; i < 60; i++) {
     if (i % 12 < od || i % 12 > do_) continue;
     if (!polja[i]) { $('polje').append(el('span')); continue; }
-    const g = el('button'); g.type = 'button'; g.onclick = e => klikni(i, e); g.onpointerdown = e => primi(i, e);
+    const g = el('button'); g.type = 'button'; g.onclick = () => klikni(i); g.onpointerdown = e => primi(i, e);
     celice[i] = g; $('polje').append(g);
   }
 }
@@ -1801,7 +1823,7 @@ let sporocila = null; // null, dokler vodjeva igra klepeta ne pozna
 let prebrano = 0, klepetKrog = null;
 const POLJI = [$('besedilo'), $('besediloIgra')]; // Osnutek je skupen obema poljema.
 function pocistiKlepet() { sporocila = null; prebrano = 0; klepetKrog = null; osnutek(''); $('sporocila').replaceChildren(); razpri(false); narisiZadnja(); narisiNova(); }
-function sprejmiKlepet({ vse, sporocila: nova }) {
+function sprejmiKlepet({ vse, brisanje, sporocila: nova }) {
   if (!koda) return;
   const zadnje = nova.at(-1);
   if (vse) {
@@ -1812,9 +1834,9 @@ function sprejmiKlepet({ vse, sporocila: nova }) {
   } else sporocila = [...sporocila ?? [], ...nova].slice(-100);
   // Med igro so sporočila v vrstici pod pomočmi in nikoli ne prekrijejo črk.
   const vIgri = !$('igra').hidden;
-  if (!$('klepet').hidden) narisiKlepet($('sporocila'), vse || zadnje.jaz);
+  if (!$('klepet').hidden) narisiKlepet($('sporocila'), !brisanje && (vse || zadnje.jaz));
   else if (!vIgri && !vse && !zadnje.jaz) obvesti(`${zadnje.ime}: ${zadnje.b}`);
-  if (!$('starejsa').hidden) narisiKlepet($('starejsa'), vse || zadnje.jaz);
+  if (!$('starejsa').hidden) narisiKlepet($('starejsa'), !brisanje && (vse || zadnje.jaz));
   narisiZadnja();
   if (!$('klepet').hidden || vIgri) oznaciPrebrano(); else shraniPrebrano();
   narisiNova();
@@ -1849,7 +1871,22 @@ function razpri(da) {
   if (da) { prilagodiPolje(); narisiKlepet($('starejsa'), true); $('starejsa').scrollIntoView({ block: 'nearest' }); }
   napisGumba();
 }
+// Brisanje je dokončno, zato ga potrdi šele drugi tap. brisem je številka sporočila ali 'vsa'.
+let brisem = null, brisemUra;
+const prerisiKlepet = () => { for (const [d, o] of [['sporocila', 'klepet'], ['starejsa', 'starejsa']]) if (sporocila && !$(o).hidden) narisiKlepet($(d), false); };
+function gumbIzbrisi(kaj, razred, napis) {
+  const res = brisem === kaj, g = el('button', razred + (res ? ' res' : ''), res ? (kaj === 'vsa' ? 'Res izbrišem vsa? Tapni še enkrat' : 'Res izbrišem?') : napis);
+  g.type = 'button';
+  g.onclick = async () => {
+    clearTimeout(brisemUra);
+    if (brisem !== kaj) { brisem = kaj; brisemUra = setTimeout(() => { brisem = null; prerisiKlepet(); }, 3500); return prerisiKlepet(); }
+    brisem = null; prerisiKlepet();
+    try { await klic('dejanje', { koda, vrsta: 'izbrisiKlepet', vsa: kaj === 'vsa', n: kaj === 'vsa' ? sporocila.at(-1)?.n ?? 0 : kaj }); } catch (x) { obvesti(x.message); }
+  };
+  return g;
+}
 function narisiKlepet(d, naDno) {
+  const vodja = !!s && jazVodja();
   // Kdor bere starejša sporočila, ga novo ne vrže na dno.
   naDno ||= d.scrollHeight - d.scrollTop - d.clientHeight < 60;
   let dan = '';
@@ -1857,10 +1894,12 @@ function narisiKlepet(d, naDno) {
     const cas = new Date(m.t), ta = cas.toLocaleDateString('sl-SI', { weekday: 'long', day: 'numeric', month: 'numeric' });
     const o = el('div', m.jaz ? 'oblak jaz' : 'oblak');
     o.append(el('small', '', `${m.jaz ? 'Ti' : m.ime}, ${cas.toLocaleTimeString('sl-SI', { hour: '2-digit', minute: '2-digit' })}`), el('span', '', m.b));
+    if (m.jaz || vodja) o.firstChild.append(gumbIzbrisi(m.n, 'izbrisi', 'Izbriši'));
     if (ta === dan) return [o];
     dan = ta; return [el('div', 'dan', ta), o];
   }));
   if (!sporocila.length) d.append(el('p', 'prazno', 'Tu si lahko pišete vsi v sobi. Napiši prvo sporočilo.'));
+  else if (vodja) d.append(gumbIzbrisi('vsa', 'tih izbrisiVsa', 'Izbriši vsa sporočila'));
   if (naDno) d.scrollTop = d.scrollHeight;
 }
 function odpriKlepet() {
@@ -1926,15 +1965,9 @@ function menjaj(a, b) {
 }
 let vlek = null, poVleku = false; // vlek: { i, g, id, x, y, cilj, tece }
 shramba.pisi('nacin', null); // Izbira Klik / Vlečenje iz starejših izdaj.
-let namigVleci = false;
-function klikni(i, e) {
-  if (poVleku) return;
-  // Dotik črko samo izbere za pomoč. Tipkovnica (detail 0) črki zamenja.
-  if (e.detail && izbran !== null && izbran !== i && !polja[i].ok) {
-    izbran = null;
-    if (!namigVleci) { namigVleci = true; obvesti('Črko povleci na drugo, da zamenjata mesti.'); }
-  }
-  tapni(i);
+// Klik in vlečenje delujeta hkrati: klik izbere črko (tudi za pomoč), klik na drugo ju zamenja.
+function klikni(i) {
+  if (!poVleku) tapni(i);
 }
 function primi(i, e) {
   if (vlek || e.button || !s || s.faza !== 'igra' || s.jaz.cas !== null || polja[i].ok) return;
