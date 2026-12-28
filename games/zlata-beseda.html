@@ -60,8 +60,8 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 .stevec{text-align:center;font-size:24px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
 .stevec small{display:block;font-size:13px;font-weight:500;color:var(--bleda)}
 .stevec.zl{color:var(--zlata)}
-#polje{display:grid;gap:4px;grid-auto-rows:clamp(46px,9.5vh,84px)}
-#polje button{min-height:0;padding:0;border-radius:7px;background:var(--crka);color:var(--temna);font-size:clamp(19px,5.6vw,36px);font-weight:800;line-height:1;display:grid;place-items:center;opacity:1;box-shadow:0 1px 4px rgba(11,42,91,.5)}
+#polje{display:grid;gap:4px;grid-auto-rows:var(--v,46px)}
+#polje button{min-height:0;padding:0;border-radius:7px;background:var(--crka);color:var(--temna);font-size:var(--p,19px);font-weight:800;line-height:1;display:grid;place-items:center;opacity:1;box-shadow:0 1px 4px rgba(11,42,91,.5)}
 #polje button.ok{background:var(--zelena);color:#fff}
 #polje button.izb{background:var(--rdeca);color:#fff;transform:scale(1.08)}
 #polje svg{width:75%;max-height:75%;fill:currentColor}
@@ -82,7 +82,7 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 #zadnja span{max-width:100%;padding:0 8px;border-radius:8px;background:var(--plosca);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #zadnja span:first-child{background:var(--bleda);color:var(--temna)}
 #zadnja .prazno{color:var(--bleda)}
-#klepetIgra.odprt #zadnja{display:none}#klepetIgra.odprt input{flex:1}
+@media(min-width:641px) and (min-height:521px){#klepetIgra.odprt #zadnja{display:none}#klepetIgra.odprt input{flex:1}}
 #starejsa{max-height:min(300px,45vh);margin-top:6px}
 @media(max-width:640px){#pisiIgra{flex-wrap:wrap}#pisiIgra input{flex:1 1 120px}#zadnja{flex:1 0 100%}}
 #pomoci{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -118,15 +118,32 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 #obvestilo.zgoraj{bottom:auto;top:74px;z-index:6;overflow-wrap:anywhere}
 #veza{background:var(--rdeca);text-align:center;padding:6px;font-weight:600;position:sticky;top:0;z-index:4}
 .napis{color:var(--zlata);font-weight:700;text-align:center}
+@media(max-width:640px){main.vIgri{padding:8px}#cakam{padding:6px;font-size:15px;line-height:1.25}#kRezultatom{min-height:44px}#igra{gap:8px;padding:0}.glava{padding:6px 10px;gap:6px 16px}#pomoci button{padding:4px 1px;font-size:13px}#pisiIgra{gap:4px 6px}#polje{gap:3px}}
+@media(max-width:400px){.opis{font-size:18px;flex-basis:100%}}
+/* Telefon ležeče: enaka razporeditev kot na računalniku, le nižje vrstice. */
 @media(orientation:landscape) and (max-height:520px){
- main{padding:6px 12px}
- #igra:not([hidden]){display:grid;grid-template:"g g" auto "c c" auto "p h" auto "p n" auto "p t" 1fr / minmax(0,1fr) 216px;gap:6px 12px;padding:0}
- .glava{grid-area:g;padding:4px 12px;flex-wrap:nowrap}.opis{flex:1;font-size:17px}.stevci{flex:none}.stevec{font-size:20px}#cakam{grid-area:c;padding:2px}#tekma{padding:6px 10px}#pomoci,#kRezultatom{grid-area:h}#pomoci{grid-template-columns:1fr 1fr}
- #polje{grid-area:p;align-content:start;grid-auto-rows:calc((100vh - 96px)/5)}#cakam:not([hidden])~#polje{grid-auto-rows:calc((100vh - 128px)/5)}#polje button{font-size:26px}
- #klepetIgra{grid-area:n;padding:0;background:none}#pisiIgra{flex-wrap:wrap}#pisiIgra button{min-width:72px;min-height:40px;padding:2px 6px;font-size:14px}#pisiIgra input{flex:1 1 100px;min-height:40px;padding:2px 8px;font-size:16px}#zadnja{flex:1 0 100%}#starejsa{background:var(--ozadje);border-radius:12px;padding:8px;max-height:50vh}
- #resi{min-height:40px;margin:0;padding:2px 10px}
- #pomoci button{min-height:42px;padding:2px}#tekma{grid-area:t;grid-template-columns:1fr 1fr;gap:2px 10px;align-content:start}#tekma li{font-size:13px}#tekma .crta{height:4px}
+ main.vIgri{padding:4px 8px}#igra{gap:5px;padding:0}#polje{gap:3px}
+ .glava{padding:3px 10px;gap:0 14px;flex-wrap:nowrap}.opis{flex:1;font-size:17px;line-height:1.1}.stevci{flex:none;gap:12px;align-items:center}.stevec{font-size:18px;line-height:1}.stevec small{font-size:12px}
+ #resi{min-height:32px;min-width:94px;margin:0;padding:1px 8px;font-size:14px;line-height:1.1}#resi small{font-size:11px}
+ #cakam{padding:2px 8px;font-size:14px;line-height:1.25}#kRezultatom{min-height:36px;padding:2px}
+ #pomoci button{min-height:36px;padding:2px;font-size:13px;line-height:1.1}#pomoci b{font-size:12px}
+ #klepetIgra{padding:3px}#pisiIgra{flex-wrap:nowrap}#pisiIgra button{min-width:72px;min-height:34px;padding:2px 6px;font-size:14px}#pisiIgra input{flex:0 1 200px;min-height:34px;padding:2px 10px;font-size:16px}#zadnja{flex:1;height:22px}#starejsa{max-height:max(110px,45vh)}
+ #klepetIgra.odprt #zadnja{display:none}#klepetIgra.odprt input{flex:1}
+ #tekma{padding:3px 10px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:2px 12px}#tekma li{padding:0;font-size:13px;line-height:1.2}#tekma .crta{height:4px}
 }
+@media(orientation:landscape) and (max-height:330px){
+ main.vIgri{padding:2px 8px}#igra{gap:2px}#polje{gap:2px}#polje button{border-radius:5px}.glava,#tekma,#klepetIgra{border-radius:8px}
+ .glava{padding:1px 8px}.opis{font-size:15px;line-height:1.05}.stevec{font-size:15px}.stevec small{font-size:10px}
+ #resi{min-height:25px;min-width:84px;padding:0 6px;font-size:12px;line-height:1;border-radius:7px}#resi small{font-size:10px}
+ #cakam{padding:0 8px;font-size:12px}#kRezultatom,#pomoci button{min-height:22px;padding:0 2px;font-size:13px;line-height:1;border-radius:7px}#pomoci b{display:inline;font-size:12px;margin-left:5px}
+ #klepetIgra{padding:0 4px 0 0}#pisiIgra button,#pisiIgra input{min-height:26px;padding-block:0;border-radius:7px}
+ #tekma{padding:0 8px 1px}#tekma li{font-size:12px}#tekma .crta{height:2px}
+}
+#celZaslon{display:none;width:34px;min-height:32px;padding:0;font-size:20px;line-height:1}
+@media(orientation:landscape) and (max-height:520px) and (pointer:coarse){#celZaslon:not([hidden]){display:block}}
+@media(orientation:landscape) and (max-height:330px){#celZaslon{min-height:25px;border-radius:7px}}
+@media(orientation:portrait) and (max-height:500px){#zadnja{height:22px}.opis{font-size:16px}#pomoci button{min-height:42px}}
+@media(orientation:landscape) and (max-width:620px) and (max-height:520px){.stevec:first-child{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -148,7 +165,7 @@ li small,.opomba{color:var(--bleda);font-size:15px}
   </div>
   <details>
     <summary>Navodila</summary>
-    <p>Črko s prstom ali miško povleci na drugo, da zamenjata mesti.</p>
+    <p>Črko s prstom ali miško povleci na drugo, da zamenjata mesti. Na ležečem telefonu znak ⛶ odpre igro čez cel zaslon, da so črke večje.</p>
     <p>Zelena črka je na pravem mestu. Zmaga, kdor ima najmanjši seštevek časa v sekundah in števila potez.</p>
     <p>Rešena uganka ostane na zaslonu. Ko nivo končajo vsi, tapni Naprej za rezultate. Kdor 5 minut ne naredi nobene poteze, ostalih ne zadržuje več.</p>
     <p><b>REŠITEV.</b> Če ne gre, tapni gumb dvakrat. Pokaže se rešitev, nivo je zate končan, k času pa se prišteje 300 sekund. Ostali igrajo naprej.</p>
@@ -187,15 +204,15 @@ li small,.opomba{color:var(--bleda);font-size:15px}
     <div class="stevci"><div class="stevec"><span id="imeSobe"></span><small>soba</small></div>
     <div class="stevec"><span id="cas">0</span><small>sekund</small></div>
     <div class="stevec"><span id="poteze">0</span><small>potez</small></div>
-    <div class="stevec zl"><span id="zlate">0</span><small>zlatih</small></div><button type="button" id="resi">REŠITEV <small>+ 300 sekund</small></button></div></div>
+    <div class="stevec zl"><span id="zlate">0</span><small>zlatih</small></div><button type="button" id="resi">REŠITEV <small>+ 300 sekund</small></button><button type="button" id="celZaslon" aria-label="Cel zaslon" title="Cel zaslon">⛶</button></div></div>
   <p class="napis" id="cakam" hidden></p>
   <div id="polje"></div>
   <div id="pomoci"></div>
+  <button class="glavni" id="kRezultatom" hidden>Naprej</button>
   <div id="klepetIgra" hidden>
     <form id="pisiIgra"><button type="button" id="klepetGumb" aria-controls="starejsa" aria-expanded="false">Klepet</button><input id="besediloIgra" maxlength="200" placeholder="Sporočilo" aria-label="Sporočilo" autocomplete="off" enterkeyhint="send"><div id="zadnja"></div></form>
     <div id="starejsa" class="pogovor" role="log" tabindex="0" aria-label="Sporočila" hidden></div>
   </div>
-  <button class="glavni" id="kRezultatom" hidden>Naprej</button>
   <ol id="tekma"></ol>
 </section>
 
@@ -1592,7 +1609,7 @@ function sprejmi(novo) {
   povezanaSoba = koda;
   // Nov nivo zapre klepet, da igralec ne zamudi začetka. Nedokončano sporočilo ostane v polju.
   const krog = [s.serija, s.nivo, s.faza].join();
-  if (s.faza === 'igra' && klepetKrog !== krog) { zapriKlepet(); $('besediloIgra').blur(); if (sporocila) { oznaciPrebrano(); narisiNova(); } }
+  if (s.faza === 'igra' && klepetKrog !== krog) { zapriKlepet(); $('besediloIgra').blur(); setTimeout(() => scrollTo(0, 0)); if (sporocila) { oznaciPrebrano(); narisiNova(); } }
   klepetKrog = krog;
   const novKrog = !prej || prej.nivo !== s.nivo || prej.faza !== s.faza;
   if (novKrog) { izbran = null; ogledano = vrnitev; potrdiResitev(false); }
@@ -1614,6 +1631,7 @@ function pokazi(id) {
   const slika = id === 'igra' && /^[a-z]+$/.test(s?.slika) ? s.slika : null;
   ozadje(slika ?? 'ozadje', !!slika);
   if (id === 'uvod') narisiShranjene();
+  document.querySelector('main').classList.toggle('vIgri', id === 'igra');
   for (const x of ['uvod', 'cakanje', 'cakalnica', 'igra', 'rezultati']) $(x).hidden = x !== id; }
 function el(oznaka, razred, besedilo) {
   const e = document.createElement(oznaka);
@@ -1716,7 +1734,41 @@ function narisiIgro() {
     a.append(el('span', 'ime', ig.ime), el('span', 'st', ig.cas !== null ? `${ig.zResitvijo ? 'rešitev' : '✓'} ${ig.cas + ig.poteze}` : `${ig.pravilnih}/${ig.vseh}`));
     i.style.width = (ig.vseh ? 100 * ig.pravilnih / ig.vseh : 0) + '%'; c.append(i); li.append(a, c); return li;
   }));
+  prilagodiPolje();
 }
+// Črke dobijo prostor, ki ostane v dejansko vidnem delu strani (brez vrstic brskalnika), da ni treba drseti.
+const LEZECE = matchMedia('(orientation:landscape) and (max-height:520px)');
+function prilagodiPolje() {
+  // Tipkovnica zmanjša vidni del, črke pa morajo ostati pri miru. Med vlečenjem prav tako.
+  if ($('igra').hidden || vlek || (document.activeElement === $('besediloIgra') && matchMedia('(pointer:coarse)').matches)) return;
+  const vv = window.visualViewport;
+  if (vv?.scale > 1.01) return;
+  const vidno = Math.min(innerHeight, vv?.height ?? innerHeight);
+  const lezece = LEZECE.matches, p = $('polje');
+  // Ležeče naj bo opis v največ dveh vrsticah.
+  const opis = document.querySelector('.opis'), najvec = vidno <= 330 ? 28 : 38; opis.style.fontSize = '';
+  if (lezece) for (let v = 16; v > 10 && opis.offsetHeight > najvec; v--) opis.style.fontSize = v + 'px';
+  const r = p.getBoundingClientRect(), konec = $('pomoci').hidden, rez = parseFloat(getComputedStyle($('igra')).rowGap);
+  const prostor = vidno - r.top - scrollY - parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom) - 4 * parseFloat(getComputedStyle(p).rowGap);
+  // Pod črkami so pomoči ali gumb Naprej, vrstica klepeta in igralci. Odprta starejša sporočila ne štejejo.
+  const visinaKlepeta = $('klepetIgra').offsetHeight - ($('starejsa').hidden ? 0 : $('starejsa').offsetHeight + parseFloat(getComputedStyle($('starejsa')).marginTop));
+  const spodaj = [$('pomoci').offsetHeight, $('kRezultatom').offsetHeight, visinaKlepeta].filter(Boolean).reduce((a, b) => a + b + rez, 0);
+  const brez = (prostor - spodaj) / 5, zIgralci = brez - ($('tekma').offsetHeight + rez) / 5;
+  // Če bi bile črke z igralci vred premajhne za prst, gredo igralci pod rob.
+  const [najmanj, udobno] = konec ? [lezece ? 14 : 28, lezece ? 14 : 34] : lezece ? [19, 19] : [34, 40];
+  const visina = Math.max(najmanj, Math.min(84, zIgralci >= udobno ? zIgralci : brez, lezece ? 84 : Math.max(46, vidno * .095)));
+  const sirina = celice.find(Boolean)?.offsetWidth ?? 30;
+  p.style.setProperty('--v', visina.toFixed(1) + 'px');
+  p.style.setProperty('--p', Math.max(lezece ? 12 : 16, Math.min(36, visina * .8, sirina * .75)).toFixed(1) + 'px');
+}
+addEventListener('resize', prilagodiPolje);
+window.visualViewport?.addEventListener('resize', prilagodiPolje);
+$('besediloIgra').addEventListener('blur', () => setTimeout(prilagodiPolje, 300));
+const opazuj = new ResizeObserver(prilagodiPolje);
+opazuj.observe(document.querySelector('.glava')); opazuj.observe($('veza')); opazuj.observe($('tekma'));
+// Cel zaslon skrije vrstice brskalnika, zato so ležeče črke precej večje.
+$('celZaslon').hidden = !document.fullscreenEnabled;
+$('celZaslon').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
 function narisiRezultate() {
   pokazi('rezultati'); narisiLestvico('rezultati'); narisiZapusti();
   const zadnji = s.nivo === s.nivojev;
@@ -1794,7 +1846,7 @@ function napisGumba() {
 function razpri(da) {
   $('starejsa').hidden = !da; $('klepetIgra').classList.toggle('odprt', da);
   $('klepetGumb').setAttribute('aria-expanded', da);
-  if (da) narisiKlepet($('starejsa'), true);
+  if (da) { prilagodiPolje(); narisiKlepet($('starejsa'), true); $('starejsa').scrollIntoView({ block: 'nearest' }); }
   napisGumba();
 }
 function narisiKlepet(d, naDno) {
