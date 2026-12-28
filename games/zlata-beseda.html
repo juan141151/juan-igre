@@ -124,6 +124,7 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 #obroci button{position:absolute;bottom:4px;width:44px;min-height:44px;padding:0;border-radius:50%;font-size:24px;line-height:1;color:var(--zlata);background:var(--plosca);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #obLevo{left:4px}#obDesno{right:4px}
 #obPomoc{position:absolute;left:52px;right:52px;bottom:4px;height:44px;display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.25;color:var(--bleda);pointer-events:none}
+#obPomoc.nizko{left:2px;right:auto;width:44px;font-weight:700}
 #obNapotek{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:20px;pointer-events:none}
 #tekma{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;margin:0}
 #kRezultatom:disabled{background:var(--plosca);color:#9db3da;opacity:1}
@@ -209,7 +210,8 @@ li small,.opomba{color:var(--bleda);font-size:15px}
     <p>Rešena uganka ostane na zaslonu. Ko nivo končajo vsi, tapni Naprej za rezultate. Kdor 5 minut ne naredi nobene poteze, ostalih ne zadržuje več.</p>
     <p><b>Križanka.</b> Tapni besedo v križanki, da se pokaže vprašanje. Nato črke odgovora poveži v pravem vrstnem redu, s potegom ali s tapkanjem, in beseda odleti v križanko. Med črkami jih je nekaj odveč. Napačna črka pribije 25 sekund in besedo začneš znova, samo iskanje prve črke ne stane nič. Puščici ob vprašanju izbereta prejšnjo ali naslednjo besedo, gumba v kotih črke razporedita drugače ali premešata.</p>
     <p><b>Pomoč pri križanki.</b> Odkrij črko stane 3 ZT, Reši besedo 9 ZT ali pa 25 sekund. V seriji vseh skupin je križanka 13. nivo.</p>
-    <p><b>Obroči.</b> To je 14., zadnji nivo serije. Obroče vrtiš s prstom ali miško, dokler se vsi ne ločijo. Dva obroča sta prepletena tam, kjer se križata. Ko je na križišču reža enega od njiju, se prehod obarva zeleno. Obroč odpade, ko je hkrati odprt do vseh sosedov. Bunkica na obroču ne more čez drug obroč, razen skozi njegovo režo, zato je včasih treba najprej zavrteti soseda. Zatakniti se ne moreš, vsak obrat gre tudi nazaj. Obroč lahko tudi tapneš in ga vrtiš z gumboma v kotih.</p>
+    <p><b>Obroči.</b> To je 14., zadnji nivo serije. Ločiti morate vse dele. Obroč zavrtiš s prstom ali miško, palice (ravna, L in U) povlečeš vzdolž. Dele držijo ročice z objemkami. Objemka spusti, ko do nje pride reža sosednjega obroča ali ko palica zdrsne iz nje. Kdor s svojo objemko še koga drži, se ne premakne, žica v tuji objemki pa prosto drsi. Prosta ročica ne gre mimo soseda, razen skozi njegovo režo. Del odpade, ko nikogar ne drži in nihče ne drži njega. Obroč brez reže se torej loči, ko popustijo vse njegove objemke. Rdeč krog pokaže, kaj te ustavlja. Zatakniti se ne moreš, vsak premik gre tudi nazaj.</p>
+    <p><b>Prepleteni obroči.</b> Ko zmanjka novih nivojev z objemkami, pridejo na vrsto še ti. Obroča se ločita, ko je na križišču reža enega od njiju. Bunkica ne gre čez drug obroč, razen skozi njegovo režo.</p>
     <p><b>Pomoč pri obročih.</b> Pokaži obrat stane 3 ZT in pokaže, kateri obroč zavrteti in do kod. Loči obroč odstrani izbrani obroč za 9 ZT ali pa za pribitek 60 sekund. Šteje samo čas, število obratov ne.</p>
     <p><b>REŠITEV.</b> Če ne gre, tapni gumb dvakrat. Pokaže se rešitev, nivo je zate končan, k času pa se prišteje 300 sekund. Ostali igrajo naprej.</p>
     <p><b>Vsak večer naprej.</b> Soba, koda in povezava ostanejo iste. Vodja zapre sobo z gumbom Končaj za danes, naslednjič pa jo odpre z gumbom Nadaljuj v istem brskalniku. Uganke, ki ste jih že igrali, pridejo spet na vrsto šele, ko v skupini zmanjka novih.</p>
@@ -258,7 +260,7 @@ li small,.opomba{color:var(--bleda);font-size:15px}
   <div id="obroci" hidden>
     <canvas id="obPlatno" tabindex="0" role="application" aria-label="Prepleteni obroči. Puščici gor in dol izbereta obroč, levo in desno ga zavrtita."></canvas>
     <p id="obNapotek" hidden>Vsi obroči so ločeni!</p>
-    <p id="obPomoc">Reža mora na križišče. Bunkica ne gre čez drug obroč.</p>
+    <p id="obPomoc"></p>
     <button type="button" id="obLevo" aria-label="Zavrti v levo" title="Zavrti v levo">↺</button><button type="button" id="obDesno" aria-label="Zavrti v desno" title="Zavrti v desno">↻</button>
   </div>
   <div id="pomoci"></div>
@@ -289,11 +291,21 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 <script>
 // Pravila nivoja OBROČI. Isto datoteko uporabljata soba in stran, da oba računata enako.
 //
-// Obroč ima režo in bunkice, vrti pa se po korakih (24 na krog). Dva obroča se križata v dveh prehodih.
+// Vrsti nivojev sta dve, obe na korake: 24 korakov je en krog.
+//
+// Z ROČICAMI (deli imajo polje roke): obroči in palice se ne križajo, drži jih ročica z objemko, ki seže do soseda.
+// - Del se zavrti ali premakne le, če nobena njegova objemka ne drži soseda. Žica soseda pa skozi objemko prosto drsi.
+// - Objemka spusti, ko pride do nje reža soseda ali ko palica zdrsne iz nje.
+// - Ročica ne gre mimo soseda, razen skozi njegovo režo.
+// - Del odpade, ko nikogar ne drži in nihče ne drži njega. Sklenjen obroč nima reže, zato odpade, ko popustijo vse njegove objemke.
+// - Palica, L in U drsijo naravnost: palica v obe smeri, L in U le tako, da se prosti konec umakne.
+//
+// PREPLETENI (starejši nivoji): dva obroča se križata v dveh prehodih, imata režo in bunkice.
 // - Bunkica ne more čez prehod, razen če je tam reža drugega obroča.
 // - Par je odprt, kadar je v katerem od njegovih prehodov reža enega ali drugega.
 // - Obroč odpade, ko so hkrati odprti vsi pari, ki ga držijo.
-// Odpadli obroč le sprosti pot, vsi obrati pa so povratni, zato se igralec ne more zapreti v položaj brez rešitve.
+//
+// V obeh odpadli del le sprosti pot, vsi premiki pa so povratni, zato se igralec ne more zapreti v položaj brez rešitve.
 'use strict';
 (() => {
 const KORAKOV = 24;
@@ -330,7 +342,7 @@ const tu = (st, p) => !st.proc[p.i] && !st.proc[p.j];
 const odprt = (obroci, st, p) => jeReza(obroci[p.i], st.kot[p.i], p.a) || jeReza(obroci[p.j], st.kot[p.j], p.b);
 
 // Prehod, v katerem bi obroč n pri zasuku kot zadel ob drugega, ali null.
-function ovira(obroci, st, n, kot) {
+function oviraP(obroci, st, n, kot) {
   for (const p of dobiPrehode(obroci)) {
     if (!tu(st, p) || (p.i !== n && p.j !== n)) continue;
     const [moj, drug, mk, dk] = p.i === n ? [obroci[n], p.j, p.a, p.b] : [obroci[n], p.i, p.b, p.a];
@@ -341,7 +353,7 @@ function ovira(obroci, st, n, kot) {
 }
 
 // Obroči, ki jih v tem trenutku ne drži noben drug, odpadejo. Vrne njihove številke.
-function odpadli(obroci, st) {
+function odpadliP(obroci, st) {
   const vsi = [];
   for (;;) {
     const P = dobiPrehode(obroci).filter(p => tu(st, p)), odprti = new Set(P.filter(p => odprt(obroci, st, p)).map(p => p.par));
@@ -352,9 +364,151 @@ function odpadli(obroci, st) {
   }
 }
 
+// ---------- nivoji z ročicami ----------
+const ROCICA = .3;       // razmik med žicama, ki ju povezuje ročica
+const KORAK_PALICE = .26;
+const zRoko = obroci => !!obroci[0].roke;
+const jePalica = o => o.h !== undefined; // { x, y, os, h, w, oblika, m }: dolžina 2h korakov, os 0 vodoravno, 1 navpično, 2 in 3 obrnjeno
+const OSI = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const smerPalice = o => { const [ux, uy] = OSI[o.os]; return { ux, uy, vx: -uy, vy: ux }; };
+// Novi položaj po enem koraku ali null, če je palica na koncu poti.
+function premik(o, kot, smer) {
+  if (!jePalica(o)) return mod(kot + smer);
+  const k = kot + smer;
+  return k < -o.m || k > (o.oblika === 'palica' ? o.m : 0) ? null : k;
+}
+const konecPoti = (obroci, st, n) => { const o = obroci[n], { ux, uy } = smerPalice(o), d = st.kot[n] * KORAK_PALICE; return { x: o.x + ux * d, y: o.y + uy * d }; };
+
+// Stiki: mesta, kjer ročica seže od enega dela do drugega. a in b sta koraka na delih i in j, sa in sb strani (1 zunaj, -1 znotraj, pri palici levo ali desno).
+function izracunajStike(obroci) {
+  const P = [], utezi = obroci.map(() => []), kotK = (x, y) => Math.atan2(y, x) * KORAKOV / (2 * Math.PI), blizu = (a, b) => Math.abs(a - b) < .004;
+  const dodaj = (i, j, A, B, x, y) => {
+    if (!jePalica(obroci[i])) utezi[i].push([Math.round(A.k), A.k]);
+    if (!jePalica(obroci[j])) utezi[j].push([Math.round(B.k), B.k]);
+    const cel = (o, k) => (jePalica(o) ? Math.round(k) : mod(Math.round(k)));
+    P.push({ i, j, a: cel(obroci[i], A.k), b: cel(obroci[j], B.k), sa: A.s, sb: B.s, x, y });
+  };
+  obroci.forEach((A, i) => obroci.forEach((B, j) => {
+    if (i === j || jePalica(A)) return;
+    const dx = B.x - A.x, dy = B.y - A.y;
+    if (jePalica(B)) {
+      const { ux, uy, vx, vy } = smerPalice(B), s = -Math.sign(dx * vx + dy * vy), lat = -(dx * vx + dy * vy), k = -(dx * ux + dy * uy) / KORAK_PALICE;
+      if (!blizu(Math.abs(lat), B.w / 2 + ROCICA + A.r) || Math.abs(k) > B.h + B.m + .5) return;
+      dodaj(i, j, { k: kotK(-s * vx, -s * vy), s: 1 }, { k, s }, A.x - s * vx * (A.r + ROCICA / 2), A.y - s * vy * (A.r + ROCICA / 2));
+      return;
+    }
+    const d = Math.hypot(dx, dy);
+    if (i < j && blizu(d, A.r + B.r + ROCICA)) dodaj(i, j, { k: kotK(dx, dy), s: 1 }, { k: kotK(-dx, -dy), s: 1 }, A.x + dx / d * (A.r + ROCICA / 2), A.y + dy / d * (A.r + ROCICA / 2));
+    if (A.r > B.r && d > .1 && blizu(d, A.r - B.r - ROCICA)) dodaj(i, j, { k: kotK(dx, dy), s: -1 }, { k: kotK(dx, dy), s: 1 }, A.x + dx / d * (A.r - ROCICA / 2), A.y + dy / d * (A.r - ROCICA / 2));
+  }));
+  // Ista koraka lahko prideta z različnih krogov (npr. -11 in 13), zato vse prestavimo na 0 do 24.
+  for (const u of utezi) { for (const p of u) { const d = mod(p[0]) - p[0]; p[0] += d; p[1] += d; } u.sort((a, b) => a[0] - b[0]); }
+  return { P, utezi, moji: obroci.map((_, n) => P.filter(p => p.i === n || p.j === n)) };
+}
+const stikiVseh = new WeakMap();
+function dobiStike(obroci) {
+  if (!stikiVseh.has(obroci)) stikiVseh.set(obroci, izracunajStike(obroci));
+  return stikiVseh.get(obroci);
+}
+// Koraki obroča so rahlo raztegnjeni, da je vsak stik natanko na koraku. Vrne kot v radianih.
+function kotNa(obroci, n, q) {
+  const u = dobiStike(obroci).utezi[n], r = 2 * Math.PI / KORAKOV;
+  if (!u.length) return q * r;
+  const krog = Math.floor((q - u[0][0]) / KORAKOV), x = q - krog * KORAKOV;
+  let k = u.length - 1; while (k > 0 && u[k][0] > x) k--;
+  const A = u[k], B = u[k + 1] ?? [u[0][0] + KORAKOV, u[0][1] + KORAKOV];
+  return r * (krog * KORAKOV + A[1] + (B[0] - A[0] ? (x - A[0]) * (B[1] - A[1]) / (B[0] - A[0]) : 0));
+}
+
+const polna = (o, kot, k) => { if (jePalica(o)) return Math.abs(k - kot) <= o.h; if (o.reza === null) return true; const d = mod(o.reza + kot - k); return d > o.sirina && d < KORAKOV - o.sirina; };
+const imaRoko = (o, kot, k, s) => o.roke.some(r => r.s === s && (jePalica(o) ? r.k + kot === k : mod(r.k + kot) === k));
+const stran = (p, n) => (p.i === n ? { k: p.a, s: p.sa, m: p.j, mk: p.b, ms: p.sb } : { k: p.b, s: p.sb, m: p.i, mk: p.a, ms: p.sa });
+// Objemka drži, kadar je na stiku ročica enega in žica drugega.
+function drzi(obroci, st, p) {
+  if (!tu(st, p)) return false;
+  const A = obroci[p.i], B = obroci[p.j], ka = st.kot[p.i], kb = st.kot[p.j];
+  return (imaRoko(A, ka, p.a, p.sa) && polna(B, kb, p.b)) || (imaRoko(B, kb, p.b, p.sb) && polna(A, ka, p.a));
+}
+function oviraR(obroci, st, n, kot) {
+  const moji = dobiStike(obroci).moji[n].filter(p => tu(st, p)), o = obroci[n];
+  for (const p of moji) { const t = stran(p, n); if (imaRoko(o, st.kot[n], t.k, t.s) && polna(obroci[t.m], st.kot[t.m], t.mk)) return p; }
+  for (const p of moji) { const t = stran(p, n), B = obroci[t.m], kb = st.kot[t.m]; if (imaRoko(o, kot, t.k, t.s) && (polna(B, kb, t.mk) || imaRoko(B, kb, t.mk, t.ms))) return p; }
+  return null;
+}
+function odpadliR(obroci, st) {
+  const vsi = [], { moji } = dobiStike(obroci);
+  for (;;) {
+    const prosti = obroci.map((_, n) => n).filter(n => !st.proc[n] && !moji[n].some(p => drzi(obroci, st, p)));
+    if (!prosti.length) return vsi;
+    for (const n of prosti) st.proc[n] = true;
+    vsi.push(...prosti);
+  }
+}
+// Najkrajša pot do prvega dela, ki odpade. Položaji, ki so za sosede enaki, so en razred.
+function doPrvegaR(obroci, st, najvec) {
+  const zivi = obroci.map((_, n) => n).filter(n => !st.proc[n]), kje = new Map(zivi.map((n, i) => [n, i]));
+  const { moji } = dobiStike(obroci), S = zivi.map(n => moji[n].filter(p => tu(st, p)).map(p => ({ p, ...stran(p, n) })));
+  // Za vsak del: razredi z žico (z) in ročico (r) na njegovih stikih.
+  const T = zivi.map((n, i) => {
+    const o = obroci[n], pal = jePalica(o), od = pal ? -o.m : 0, st_ = pal ? (o.oblika === 'palica' ? 2 * o.m + 1 : o.m + 1) : KORAKOV, R = [], razred = [];
+    const opis = k => ({ z: S[i].map(t => polna(o, k, t.k)), r: S[i].map(t => imaRoko(o, k, t.k, t.s)) }), M = [...Array(st_).keys()].map(q => opis(od + q)), enak = (a, b) => JSON.stringify(M[a]) === JSON.stringify(M[b]);
+    let prvi = 0;
+    if (!pal) { prvi = [...Array(st_).keys()].find(q => !enak(q, (q + st_ - 1) % st_)) ?? 0; }
+    for (let q = 0; q < st_; q++) {
+      const k = (prvi + q) % st_;
+      if (!q || !enak(k, k ? k - 1 : st_ - 1)) R.push({ polozaji: [], ...M[k], rok: M[k].r.some(Boolean) });
+      R.at(-1).polozaji.push(od + k); razred[od + k + 1000] = R.length - 1;
+    }
+    return { R, razred, pal };
+  });
+  S.forEach((ss, i) => ss.forEach(t => { t.ji = kje.get(t.m); t.jx = S[t.ji].findIndex(x => x.p === t.p); }));
+  const zac = zivi.map((n, i) => T[i].razred[st.kot[n] + 1000]), kljuc = c => String.fromCharCode(...c);
+  const vezan = (c, i) => S[i].some((t, x) => { const A = T[i].R[c[i]], B = T[t.ji].R[c[t.ji]]; return (A.r[x] && B.z[t.jx]) || (B.r[t.jx] && A.z[x]); });
+  const videno = new Map([[kljuc(zac), null]]);
+  const pot = c => {
+    const m = []; for (let k = kljuc(c), v; (v = videno.get(k)); k = v[0]) m.unshift(v);
+    const kot = [...st.kot];
+    return m.map(([, i, x, s]) => {
+      const n = zivi[i], pol = T[i].R[x].polozaji, zdaj = kot[n];
+      // Pri palici in kratkih razredih čim manj premika, pri vrtenju do sredine razreda, da je reža lepo na mestu.
+      const cilj = T[i].pal ? (s > 0 ? pol[0] : pol.at(-1)) : pol[pol.length >> 1];
+      let kor = T[i].pal ? cilj - zdaj : s * (mod((cilj - zdaj) * s) || KORAKOV);
+      kot[n] = cilj; return { obroc: n, korakov: kor };
+    });
+  };
+  let sloj = [zac];
+  while (sloj.length) {
+    const nov = [];
+    for (const c of sloj) for (let i = 0; i < T.length; i++) {
+      const { R, pal } = T[i], L = R.length, ss = S[i];
+      if (L < 2 || (R[c[i]].rok && ss.some((t, x) => R[c[i]].r[x] && T[t.ji].R[c[t.ji]].z[t.jx]))) continue;
+      const k0 = kljuc(c);
+      for (const s of [1, -1]) for (let d = 1; d < L; d++) {
+        let x = c[i] + s * d;
+        if (pal) { if (x < 0 || x >= L) break; } else x = ((x % L) + L) % L;
+        const r = R[x];
+        if (r.rok && ss.some((t, q) => { const B = r.r[q] && T[t.ji].R[c[t.ji]]; return B && (B.z[t.jx] || B.r[t.jx]); })) break;
+        const q = c.slice(); q[i] = x;
+        const k = kljuc(q);
+        if (videno.has(k)) continue;
+        videno.set(k, [k0, i, x, s]);
+        if (!vezan(q, i) || ss.some(t => !vezan(q, t.ji))) return Object.assign(pot(q), { stanj: videno.size });
+        if (videno.size > najvec) return null;
+        nov.push(q);
+      }
+    }
+    sloj = nov;
+  }
+  return null;
+}
+
+const ovira = (obroci, st, n, kot) => (zRoko(obroci) ? oviraR : oviraP)(obroci, st, n, kot);
+const odpadli = (obroci, st) => (zRoko(obroci) ? odpadliR : odpadliP)(obroci, st);
+const doPrvega = (obroci, st, najvec = NAJVEC_STANJ) => (zRoko(obroci) ? doPrvegaR(obroci, st, najvec) : doPrvegaP(obroci, st));
+
 // En korak obroča n v smer 1 ali -1. Vrne { ovira } ali { odpadli }.
 function korak(obroci, st, n, smer) {
-  const kot = mod(st.kot[n] + smer), o = ovira(obroci, st, n, kot);
+  const kot = premik(obroci[n], st.kot[n], smer), o = kot === null ? konecPoti(obroci, st, n) : ovira(obroci, st, n, kot);
   if (o) return { ovira: o };
   st.kot[n] = kot;
   return { odpadli: odpadli(obroci, st) };
@@ -384,7 +538,7 @@ function razredi(obroci, st, n, P) {
 }
 
 // Najkrajša pot do prvega obroča, ki odpade: [{ obroc, korakov }] ali null, če je ni.
-function doPrvega(obroci, st) {
+function doPrvegaP(obroci, st) {
   const P = dobiPrehode(obroci).filter(p => tu(st, p)), zivi = obroci.map((_, n) => n).filter(n => !st.proc[n]);
   const T = zivi.map(n => razredi(obroci, st, n, P)), N = zivi.length;
   const moji = zivi.map(n => P.reduce((m, p, x) => (p.i === n || p.j === n ? m | 1 << x : m), 0));
@@ -438,12 +592,12 @@ function doPrvega(obroci, st) {
 }
 
 // Cela rešitev iz danega stanja, obroč za obročem. Ker odpadli obroč pot le sprosti, je iskanje po delih zanesljivo.
-function resi(obroci, st0 = zacetek(obroci)) {
+function resi(obroci, st0 = zacetek(obroci), najvec = NAJVEC_STANJ) {
   const st = { kot: [...st0.kot], proc: [...st0.proc] }, poteze = [];
   let stanj = 0;
   odpadli(obroci, st);
   while (st.proc.includes(false)) {
-    const del = doPrvega(obroci, st);
+    const del = doPrvega(obroci, st, najvec);
     if (!del) return null;
     stanj = Math.max(stanj, del.stanj);
     for (const m of del) {
@@ -460,7 +614,7 @@ function resi(obroci, st0 = zacetek(obroci)) {
   return Object.assign(poteze, { stanj });
 }
 
-const OBROCI = { KORAKOV, dobiPrehode, zacetek, jeReza, ovira, odprt, odpadli, korak, doPrvega, resi };
+const OBROCI = { KORAKOV, KORAK_PALICE, ROCICA, dobiPrehode, dobiStike, zRoko, jePalica, smerPalice, premik, kotNa, polna, imaRoko, stran, drzi, zacetek, jeReza, ovira, odprt, odpadli, korak, doPrvega, resi };
 if (typeof module === 'object') module.exports = OBROCI; else window.OBROCI = OBROCI;
 })();
 </script>
@@ -1016,7 +1170,67 @@ const moduli = {
 [[0.8018,2.7337,0.7071,13,[17]],[1.4142,1.673,0.7071,4,[7]],[1.673,0.7071,0.7071,18,[1]],[2.3801,1.4142,0.7071,12,[9]],[3.4408,2.0266,0.7071,0,[11,13,21]],[0.7071,0.9659,0.7071,10,[7]],[4.0532,3.0872,0.7071,11,[7]]],
 [[3.2979,2.4749,1,20,[]],[2.0731,1.7678,1,17,[0,13]],[0.7071,1.7678,0.7071,8,[]],[3.2979,1.0607,1,12,[3,6]],[4.6174,0.7071,0.7071,2,[13,15,20]],[4.5226,3.6996,1,8,[15,19,21]],[5.8421,4.0532,0.7071,8,[0,15,21]]],
 [[3.2979,2.4749,1,20,[]],[2.0731,1.7678,1,17,[0,13]],[0.7071,1.7678,0.7071,23,[]],[3.2979,1.0607,1,12,[3,6]],[4.6174,0.7071,0.7071,19,[0,3,15]],[4.5226,3.6996,1,7,[16,20,22]],[5.8421,4.0532,0.7071,22,[15]]],
-[[3.2979,2.4749,1,21,[]],[2.0731,1.7678,1,16,[0,13]],[0.7071,1.7678,0.7071,1,[11]],[3.2979,1.0607,1,12,[3,6]],[4.6174,0.7071,0.7071,5,[11,13,16]],[4.5226,3.6996,1,8,[15,19,21]],[5.8421,4.0532,0.7071,3,[8,15,19,22]]]
+[[3.2979,2.4749,1,21,[]],[2.0731,1.7678,1,16,[0,13]],[0.7071,1.7678,0.7071,1,[11]],[3.2979,1.0607,1,12,[3,6]],[4.6174,0.7071,0.7071,5,[11,13,16]],[4.5226,3.6996,1,8,[15,19,21]],[5.8421,4.0532,0.7071,3,[8,15,19,22]]],
+[{"x":4.3,"y":4.749,"r":0.7,"reza":3,"sirina":2,"roke":[]},{"x":3.3,"y":3.449,"os":1,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":5,"s":-1,"d":0},{"k":0,"s":1,"d":-0.11519}]},{"x":1.5,"y":3.41905,"r":1.5,"reza":12,"sirina":3,"roke":[{"k":22,"s":-1}]},{"x":2.05191,"y":3.18368,"r":0.6,"reza":13,"sirina":3,"roke":[]},{"x":2.15,"y":0.85,"r":0.85,"reza":null,"sirina":3,"roke":[{"k":7,"s":1},{"k":0,"s":1}]}],
+[{"x":2.08,"y":2.39912,"r":0.7,"reza":15,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":1.3,"y":3.39912,"os":2,"h":5,"w":0,"m":4,"oblika":"palica","roke":[]},{"x":3.67687,"y":2.49912,"r":0.6,"reza":2,"sirina":3,"roke":[{"k":12,"s":1},{"k":14,"s":1}]},{"x":3.0913,"y":0.85,"r":0.85,"reza":0,"sirina":3,"roke":[{"k":5,"s":1}]},{"x":1.34594,"y":0.97745,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":4,"s":1},{"k":0,"s":1},{"k":22,"s":1}]}],
+[{"x":3.03107,"y":2.76916,"r":0.55,"reza":22,"sirina":2,"roke":[{"k":4,"s":1}]},{"x":3.49467,"y":1.50126,"r":0.5,"reza":16,"sirina":2,"roke":[{"k":7,"s":1}]},{"x":3.81107,"y":4.21916,"os":2,"h":4,"w":1.2,"m":4,"oblika":"U","roke":[{"k":3,"s":1,"d":0}]},{"x":1.35,"y":1.35,"r":1.35,"reza":14,"sirina":2,"roke":[{"k":3,"s":1},{"k":0,"s":1}]},{"x":1.10525,"y":1.72762,"r":0.6,"reza":14,"sirina":2,"roke":[{"k":8,"s":1}]}],
+[{"x":3.64129,"y":2.22332,"r":0.85,"reza":23,"sirina":2,"roke":[{"k":10,"s":1},{"k":18,"s":1}]},{"x":4.79129,"y":3.00332,"os":1,"h":5,"w":0,"m":4,"oblika":"palica","roke":[{"k":-3,"s":1,"d":0}]},{"x":3.64129,"y":4.22332,"r":0.85,"reza":4,"sirina":2,"roke":[{"k":0,"s":1}]},{"x":1.35,"y":3.22332,"r":1.35,"reza":18,"sirina":3,"roke":[{"k":2,"s":1},{"k":5,"s":-1}]},{"x":1.45119,"y":3.6618,"r":0.6,"reza":9,"sirina":3,"roke":[]},{"x":3.94129,"y":0.55,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":7,"s":1},{"k":0,"s":1}]}],
+[{"x":0.85,"y":2.34774,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":12,"s":1},{"k":18,"s":1},{"k":22,"s":1}]},{"x":0,"y":3.38774,"os":3,"h":4,"w":0,"m":4,"oblika":"L","noga":0.8,"roke":[]},{"x":1,"y":0.80501,"r":0.7,"reza":9,"sirina":2,"roke":[{"k":3,"s":1}]},{"x":2.09628,"y":1.82881,"r":0.5,"reza":3,"sirina":2,"roke":[{"k":19,"s":1}]},{"x":2.52888,"y":0.55,"r":0.55,"reza":5,"sirina":2,"roke":[{"k":11,"s":1},{"k":13,"s":1}]}],
+[{"x":2.38422,"y":1.48164,"r":0.7,"reza":2,"sirina":2,"roke":[]},{"x":1.15,"y":2.85975,"r":0.85,"reza":4,"sirina":3,"roke":[{"k":21,"s":1}]},{"x":0,"y":1.81975,"os":1,"h":5,"w":0,"m":4,"oblika":"palica","roke":[{"k":4,"s":-1,"d":0}]},{"x":2.84699,"y":2.96094,"r":0.55,"reza":4,"sirina":2,"roke":[{"k":12,"s":1}]},{"x":3.90727,"y":1.97186,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":9,"s":1},{"k":17,"s":1}]},{"x":3.62299,"y":0.55,"r":0.55,"reza":0,"sirina":2,"roke":[{"k":10,"s":1}]}],
+[{"x":2.19238,"y":4.06905,"r":0.85,"reza":10,"sirina":3,"roke":[{"k":17,"s":1}]},{"x":3.34238,"y":3.54905,"os":1,"h":4,"w":0,"m":4,"oblika":"palica","roke":[{"k":2,"s":1,"d":0}]},{"x":1.54238,"y":1.5,"r":1.5,"reza":16,"sirina":3,"roke":[{"k":0,"s":1},{"k":11,"s":-1}]},{"x":0.97891,"y":1.70617,"r":0.6,"reza":16,"sirina":3,"roke":[]},{"x":4.14238,"y":4.01499,"r":0.5,"reza":3,"sirina":3,"roke":[{"k":12,"s":1}]},{"x":0.55,"y":3.63019,"r":0.55,"reza":16,"sirina":2,"roke":[{"k":1,"s":1},{"k":20,"s":1}]},{"x":4.19238,"y":2.66591,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":12,"s":1}]}],
+[{"x":3.24948,"y":2.97542,"r":0.85,"reza":9,"sirina":3,"roke":[{"k":19,"s":1}]},{"x":4.39948,"y":2.71542,"os":1,"h":5,"w":0,"m":4,"oblika":"palica","roke":[{"k":1,"s":1,"d":0},{"k":-5,"s":1,"d":-0.43585}]},{"x":3.54948,"y":4.64874,"r":0.55,"reza":6,"sirina":3,"roke":[{"k":17,"s":1},{"k":0,"s":1}]},{"x":3.54948,"y":1.3021,"r":0.55,"reza":0,"sirina":2,"roke":[{"k":13,"s":1}]},{"x":1.35,"y":1.35,"r":1.35,"reza":19,"sirina":3,"roke":[{"k":3,"s":1},{"k":0,"s":1}]},{"x":1.09795,"y":1.83885,"r":0.5,"reza":null,"sirina":2,"roke":[{"k":8,"s":1},{"k":17,"s":1}]}],
+[{"x":3.05793,"y":1.95,"r":0.85,"reza":2,"sirina":3,"roke":[{"k":18,"s":1},{"k":13,"s":1}]},{"x":3.57793,"y":0.8,"os":2,"h":5,"w":0,"m":4,"oblika":"L","noga":0.8,"roke":[]},{"x":1.32588,"y":1.7,"r":0.6,"reza":13,"sirina":2,"roke":[]},{"x":1.5,"y":4.09368,"r":1.5,"reza":9,"sirina":3,"roke":[{"k":20,"s":1},{"k":18,"s":1},{"k":23,"s":1}]},{"x":1.86928,"y":4.56658,"r":0.6,"reza":null,"sirina":2,"roke":[{"k":3,"s":1}]},{"x":4.11249,"y":3.64938,"r":0.85,"reza":21,"sirina":3,"roke":[{"k":16,"s":1}]},{"x":4.12811,"y":5.29931,"r":0.5,"reza":null,"sirina":3,"roke":[{"k":18,"s":1}]}],
+[{"x":0.98835,"y":2.73646,"r":0.7,"reza":23,"sirina":2,"roke":[]},{"x":3.16117,"y":1.5,"r":1.5,"reza":21,"sirina":2,"roke":[{"k":10,"s":1},{"k":13,"s":1}]},{"x":2.83286,"y":0.88177,"r":0.5,"reza":9,"sirina":2,"roke":[{"k":16,"s":1}]},{"x":2.25008,"y":3.72034,"r":0.6,"reza":0,"sirina":2,"roke":[{"k":15,"s":1},{"k":6,"s":1}]},{"x":1.47008,"y":4.62034,"os":0,"h":5,"w":0,"m":4,"oblika":"L","noga":0.8,"roke":[]},{"x":0.7,"y":1.06109,"r":0.7,"reza":20,"sirina":2,"roke":[{"k":5,"s":1}]},{"x":3.83924,"y":3.90629,"r":0.7,"reza":null,"sirina":2,"roke":[{"k":17,"s":1}]}],
+[{"x":1.8,"y":1.78677,"r":0.7,"reza":null,"sirina":3,"roke":[{"k":0,"s":1},{"k":12,"s":1},{"k":4,"s":1},{"k":21,"s":1}]},{"x":3.29259,"y":1.93568,"r":0.5,"reza":20,"sirina":2,"roke":[]},{"x":0.8,"y":2.82677,"os":3,"h":5,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[]},{"x":2.6175,"y":3.16216,"r":0.6,"reza":7,"sirina":3,"roke":[{"k":20,"s":1},{"k":0,"s":1}]},{"x":4.01022,"y":3.01966,"r":0.5,"reza":9,"sirina":2,"roke":[{"k":16,"s":1},{"k":2,"s":1},{"k":20,"s":1}]},{"x":2.87312,"y":0.6,"r":0.6,"reza":13,"sirina":3,"roke":[{"k":5,"s":1}]}],
+[{"x":0.85,"y":1.80634,"r":0.55,"reza":null,"sirina":2,"roke":[{"k":12,"s":1},{"k":5,"s":1}]},{"x":0,"y":3.10634,"os":3,"h":5,"w":0,"m":4,"oblika":"palica","roke":[{"k":-3,"s":1,"d":0.11773}]},{"x":1.65,"y":3.85573,"r":1.35,"reza":11,"sirina":3,"roke":[{"k":6,"s":-1}]},{"x":1.60538,"y":4.30351,"r":0.6,"reza":18,"sirina":2,"roke":[]},{"x":3.27207,"y":2.15532,"r":0.7,"reza":9,"sirina":3,"roke":[{"k":4,"s":1}]},{"x":2.60181,"y":0.75774,"r":0.55,"reza":16,"sirina":3,"roke":[{"k":4,"s":1},{"k":0,"s":1}]},{"x":4.15073,"y":0.7,"r":0.7,"reza":13,"sirina":3,"roke":[{"k":8,"s":1}]},{"x":3.88882,"y":3.63168,"r":0.6,"reza":2,"sirina":3,"roke":[{"k":12,"s":1}]}],
+[{"x":2.88277,"y":2.85,"r":0.55,"reza":null,"sirina":2,"roke":[{"k":8,"s":1},{"k":18,"s":1},{"k":0,"s":1}]},{"x":1.88142,"y":4.22379,"r":0.85,"reza":12,"sirina":3,"roke":[{"k":1,"s":1}]},{"x":3.14277,"y":1,"os":2,"h":4,"w":2,"m":4,"oblika":"U","roke":[{"k":-4,"s":-1,"d":-0.38462}]},{"x":4.28277,"y":2.85,"r":0.55,"reza":22,"sirina":2,"roke":[]},{"x":1.04756,"y":2.8,"r":0.5,"reza":11,"sirina":2,"roke":[{"k":4,"s":1},{"k":16,"s":1}]},{"x":3.86263,"y":4.49727,"r":0.85,"reza":9,"sirina":3,"roke":[{"k":19,"s":1},{"k":17,"s":1}]},{"x":0.5,"y":1.62094,"r":0.5,"reza":8,"sirina":2,"roke":[]}],
+[{"x":1.8581,"y":4.9434,"r":0.55,"reza":4,"sirina":2,"roke":[]},{"x":3.63775,"y":3.65,"r":1.35,"reza":23,"sirina":3,"roke":[{"k":10,"s":1},{"k":18,"s":1},{"k":12,"s":1}]},{"x":3.99032,"y":3.92963,"r":0.6,"reza":21,"sirina":3,"roke":[{"k":3,"s":1}]},{"x":3.37775,"y":1,"os":0,"h":3,"w":2,"m":4,"oblika":"U","roke":[]},{"x":1.48775,"y":3.64519,"r":0.5,"reza":19,"sirina":3,"roke":[{"k":5,"s":1}]},{"x":0.56379,"y":4.55968,"r":0.5,"reza":null,"sirina":2,"roke":[{"k":1,"s":1},{"k":21,"s":1}]},{"x":0.5,"y":2.8,"r":0.5,"reza":19,"sirina":2,"roke":[{"k":3,"s":1}]}],
+[{"x":3.03114,"y":2.6151,"r":0.55,"reza":0,"sirina":3,"roke":[{"k":10,"s":1}]},{"x":1.95612,"y":1.79851,"r":0.5,"reza":1,"sirina":3,"roke":[{"k":18,"s":1},{"k":11,"s":1}]},{"x":1.693,"y":3.17356,"r":0.6,"reza":3,"sirina":2,"roke":[{"k":19,"s":1}]},{"x":3.27526,"y":1.08444,"r":0.7,"reza":null,"sirina":2,"roke":[{"k":7,"s":1},{"k":10,"s":1},{"k":0,"s":1},{"k":14,"s":1}]},{"x":4.27526,"y":2.38444,"os":3,"h":6,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[]},{"x":1.8938,"y":0.5,"r":0.5,"reza":20,"sirina":2,"roke":[]},{"x":0.6,"y":2.14626,"r":0.6,"reza":22,"sirina":3,"roke":[]},{"x":0.55823,"y":0.69686,"r":0.55,"reza":null,"sirina":2,"roke":[{"k":6,"s":1}]}],
+[{"x":0.85,"y":3.64029,"r":0.85,"reza":14,"sirina":2,"roke":[{"k":23,"s":1}]},{"x":2.48319,"y":3.40535,"r":0.5,"reza":17,"sirina":2,"roke":[{"k":6,"s":1}]},{"x":1.85228,"y":1.35,"r":1.35,"reza":13,"sirina":3,"roke":[{"k":5,"s":1},{"k":0,"s":-1}]},{"x":2.30223,"y":1.34285,"r":0.6,"reza":12,"sirina":3,"roke":[]},{"x":3.61392,"y":2.66782,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":10,"s":1},{"k":14,"s":1},{"k":20,"s":1}]},{"x":1.89,"y":4.79029,"os":0,"h":4,"w":0,"m":4,"oblika":"palica","roke":[{"k":-4,"s":-1,"d":0}]},{"x":3.52319,"y":4.20535,"os":2,"h":5,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[]},{"x":4.33764,"y":1.5282,"r":0.5,"reza":17,"sirina":3,"roke":[]}],
+[{"x":0.85,"y":2.1118,"r":0.85,"reza":11,"sirina":2,"roke":[]},{"x":1.63,"y":3.2618,"os":2,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":3,"s":1,"d":0},{"k":-3,"s":1,"d":-0.43585}]},{"x":2.52332,"y":2.4118,"r":0.55,"reza":23,"sirina":3,"roke":[{"k":13,"s":1}]},{"x":3.77268,"y":1.90032,"r":0.5,"reza":null,"sirina":3,"roke":[{"k":11,"s":1},{"k":15,"s":1},{"k":19,"s":1}]},{"x":2.76173,"y":1.08302,"r":0.5,"reza":19,"sirina":2,"roke":[{"k":7,"s":1},{"k":14,"s":1}]},{"x":1.52141,"y":0.55,"r":0.55,"reza":21,"sirina":3,"roke":[{"k":8,"s":1}]},{"x":3.97501,"y":0.61616,"r":0.5,"reza":23,"sirina":2,"roke":[]}],
+[{"x":1.0162,"y":4.70993,"r":0.85,"reza":14,"sirina":2,"roke":[]},{"x":3.40139,"y":3.55522,"r":1.5,"reza":16,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":4.09748,"y":3.48133,"r":0.5,"reza":12,"sirina":3,"roke":[{"k":0,"s":1}]},{"x":3.66117,"y":5.8405,"r":0.5,"reza":23,"sirina":3,"roke":[]},{"x":3.40117,"y":6.6405,"os":0,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":1,"s":-1,"d":0}]},{"x":1,"y":2.86,"r":0.7,"reza":17,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":4.97788,"y":5.36482,"r":0.6,"reza":null,"sirina":2,"roke":[{"k":15,"s":1},{"k":11,"s":1}]},{"x":1.99727,"y":1.60882,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":4,"s":1},{"k":9,"s":1}]},{"x":0,"y":1.56,"os":1,"h":6,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[{"k":5,"s":-1,"d":0}]}],
+[{"x":1.19495,"y":1.1988,"r":0.7,"reza":15,"sirina":2,"roke":[{"k":23,"s":1}]},{"x":2.43951,"y":2.35684,"r":0.7,"reza":8,"sirina":3,"roke":[{"k":23,"s":1}]},{"x":0.97532,"y":2.68264,"r":0.5,"reza":10,"sirina":2,"roke":[{"k":19,"s":1}]},{"x":2.82012,"y":0.7,"r":0.7,"reza":23,"sirina":3,"roke":[{"k":7,"s":1}]},{"x":1.82,"y":4.10003,"r":0.85,"reza":14,"sirina":2,"roke":[{"k":19,"s":1}]},{"x":3.76751,"y":3.64483,"r":0.85,"reza":null,"sirina":2,"roke":[{"k":15,"s":1},{"k":18,"s":1}]},{"x":3.89642,"y":1.99988,"r":0.5,"reza":17,"sirina":2,"roke":[]},{"x":1.56,"y":5.25003,"os":0,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":1,"s":-1,"d":0}]}],
+[{"x":4.11506,"y":3.64288,"r":0.55,"reza":11,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":3.1504,"y":1.5,"r":1.5,"reza":19,"sirina":3,"roke":[{"k":14,"s":-1},{"k":9,"s":1},{"k":11,"s":1},{"k":2,"s":1}]},{"x":2.52183,"y":1.19194,"r":0.5,"reza":2,"sirina":3,"roke":[]},{"x":1.58342,"y":3.44797,"r":0.7,"reza":7,"sirina":2,"roke":[]},{"x":4.63506,"y":4.49288,"os":0,"h":4,"w":0,"m":4,"oblika":"palica","roke":[{"k":-3,"s":1,"d":-0.49404}]},{"x":0.7,"y":1.99553,"r":0.7,"reza":17,"sirina":2,"roke":[{"k":4,"s":1}]},{"x":3.72661,"y":5.64288,"r":0.85,"reza":10,"sirina":2,"roke":[]},{"x":2.11416,"y":5.29288,"r":0.5,"reza":null,"sirina":3,"roke":[{"k":1,"s":1}]},{"x":5.16253,"y":2.71401,"r":0.55,"reza":23,"sirina":3,"roke":[{"k":9,"s":1}]}],
+[{"x":2.2,"y":1.95894,"r":0.7,"reza":0,"sirina":2,"roke":[{"k":6,"s":1}]},{"x":0.6,"y":1.17894,"os":1,"h":3,"w":1.2,"m":4,"oblika":"U","roke":[{"k":3,"s":-1,"d":0}]},{"x":3.6624,"y":1.62521,"r":0.5,"reza":22,"sirina":3,"roke":[{"k":3,"s":1}]},{"x":2.35,"y":3.80285,"r":0.85,"reza":19,"sirina":3,"roke":[{"k":14,"s":1}]},{"x":4.04555,"y":3.92572,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":12,"s":1},{"k":19,"s":1}]},{"x":0.99827,"y":2.85663,"r":0.5,"reza":23,"sirina":2,"roke":[]},{"x":4.46977,"y":2.64411,"r":0.5,"reza":2,"sirina":3,"roke":[]},{"x":2,"y":5.4153,"r":0.5,"reza":6,"sirina":3,"roke":[{"k":19,"s":1}]},{"x":2.84605,"y":0.55,"r":0.55,"reza":16,"sirina":2,"roke":[{"k":8,"s":1},{"k":4,"s":1}]}],
+[{"x":0.85,"y":3.67046,"r":0.85,"reza":15,"sirina":2,"roke":[{"k":0,"s":1},{"k":20,"s":1}]},{"x":3.49885,"y":3.59245,"r":1.5,"reza":13,"sirina":2,"roke":[{"k":17,"s":1},{"k":19,"s":1}]},{"x":3.957,"y":3.20503,"r":0.6,"reza":10,"sirina":3,"roke":[{"k":21,"s":1}]},{"x":2.45885,"y":5.39245,"os":2,"h":4,"w":0,"m":4,"oblika":"palica","roke":[{"k":-4,"s":1,"d":0}]},{"x":1.62012,"y":2.09902,"r":0.6,"reza":13,"sirina":2,"roke":[{"k":3,"s":1},{"k":22,"s":1}]},{"x":2.82863,"y":1.39227,"r":0.5,"reza":19,"sirina":2,"roke":[]},{"x":1.67438,"y":0.6,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":6,"s":1},{"k":2,"s":1}]},{"x":4.17772,"y":1.34265,"r":0.55,"reza":0,"sirina":3,"roke":[{"k":12,"s":1}]}],
+[{"x":3.7396,"y":3.70234,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":6,"s":1},{"k":12,"s":1},{"k":16,"s":1}]},{"x":2.9596,"y":4.55234,"os":2,"h":6,"w":0,"m":4,"oblika":"palica","roke":[]},{"x":2.19687,"y":3.55234,"r":0.7,"reza":23,"sirina":2,"roke":[{"k":6,"s":1}]},{"x":3.22067,"y":2.45606,"r":0.5,"reza":20,"sirina":2,"roke":[{"k":9,"s":1},{"k":14,"s":1}]},{"x":0.6,"y":3.65234,"r":0.6,"reza":11,"sirina":2,"roke":[{"k":0,"s":1}]},{"x":1.377,"y":1.35,"r":1.35,"reza":14,"sirina":3,"roke":[{"k":5,"s":1},{"k":20,"s":-1}]},{"x":1.60882,"y":0.96431,"r":0.6,"reza":0,"sirina":3,"roke":[]},{"x":3.56803,"y":1.15151,"r":0.55,"reza":0,"sirina":2,"roke":[{"k":12,"s":1}]}],
+[{"x":2.22332,"y":1.15,"r":0.85,"reza":11,"sirina":3,"roke":[{"k":18,"s":1}]},{"x":4.30749,"y":2.53066,"r":1.35,"reza":21,"sirina":2,"roke":[{"k":14,"s":1},{"k":11,"s":1}]},{"x":4.09322,"y":2.92637,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":8,"s":1}]},{"x":1.44332,"y":0,"os":0,"h":5,"w":0,"m":4,"oblika":"palica","roke":[]},{"x":2.08714,"y":2.89469,"r":0.6,"reza":19,"sirina":3,"roke":[{"k":5,"s":1}]},{"x":2.37255,"y":4.31633,"r":0.55,"reza":12,"sirina":2,"roke":[{"k":6,"s":1}]},{"x":2.89255,"y":5.16633,"os":2,"h":4,"w":0,"m":4,"oblika":"L","noga":0.8,"roke":[]},{"x":1.03745,"y":3.89502,"r":0.55,"reza":6,"sirina":2,"roke":[{"k":21,"s":1},{"k":1,"s":1}]},{"x":0.55,"y":0.85,"r":0.55,"reza":6,"sirina":2,"roke":[{"k":1,"s":1},{"k":18,"s":1}]},{"x":0.72244,"y":2.58229,"r":0.5,"reza":11,"sirina":2,"roke":[{"k":1,"s":1}]}],
+[{"x":2.56839,"y":4.45294,"r":0.7,"reza":null,"sirina":3,"roke":[{"k":20,"s":1},{"k":9,"s":1},{"k":6,"s":1}]},{"x":2.0071,"y":2.95462,"r":0.6,"reza":5,"sirina":2,"roke":[]},{"x":1.06896,"y":4.06024,"r":0.55,"reza":10,"sirina":2,"roke":[{"k":21,"s":1}]},{"x":3.6003,"y":3.10196,"r":0.7,"reza":2,"sirina":3,"roke":[{"k":12,"s":1},{"k":16,"s":1}]},{"x":1.34471,"y":5.48377,"r":0.6,"reza":15,"sirina":2,"roke":[{"k":1,"s":1}]},{"x":2.70074,"y":5.99728,"r":0.55,"reza":1,"sirina":2,"roke":[]},{"x":2.82925,"y":1.7,"r":0.6,"reza":23,"sirina":3,"roke":[{"k":8,"s":1},{"k":18,"s":1}]},{"x":3.60925,"y":0.8,"os":2,"h":4,"w":0,"m":4,"oblika":"L","noga":0.8,"roke":[]},{"x":0.5,"y":2.83599,"r":0.5,"reza":11,"sirina":2,"roke":[{"k":4,"s":1}]}],
+[{"x":3.19948,"y":0.85,"r":0.85,"reza":null,"sirina":3,"roke":[{"k":13,"s":1},{"k":9,"s":1},{"k":5,"s":1}]},{"x":1.571,"y":0.58438,"r":0.5,"reza":21,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":1.5,"y":2.88329,"r":1.5,"reza":2,"sirina":2,"roke":[]},{"x":1.22732,"y":2.23858,"r":0.5,"reza":2,"sirina":3,"roke":[{"k":16,"s":1}]},{"x":3.86396,"y":2.46894,"r":0.6,"reza":4,"sirina":3,"roke":[{"k":11,"s":1}]},{"x":3.61954,"y":3.89819,"r":0.55,"reza":2,"sirina":3,"roke":[{"k":14,"s":1},{"k":19,"s":1},{"k":9,"s":1}]},{"x":2.66624,"y":4.92348,"r":0.55,"reza":4,"sirina":3,"roke":[{"k":16,"s":1}]},{"x":4.76396,"y":3.50894,"os":1,"h":4,"w":0,"m":4,"oblika":"palica","roke":[{"k":-4,"s":1,"d":0}]}],
+[{"x":2.54391,"y":3.79863,"r":0.85,"reza":16,"sirina":3,"roke":[{"k":23,"s":1},{"k":2,"s":1}]},{"x":4.10391,"y":2.64863,"os":0,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":-6,"s":1,"d":0},{"k":-3,"s":-1,"d":0.20762}]},{"x":4.15636,"y":3.44863,"r":0.5,"reza":3,"sirina":2,"roke":[{"k":7,"s":1}]},{"x":0.7,"y":3.64863,"r":0.7,"reza":10,"sirina":2,"roke":[{"k":0,"s":1}]},{"x":3.95474,"y":4.83404,"r":0.6,"reza":12,"sirina":3,"roke":[]},{"x":4.21474,"y":5.73404,"os":0,"h":4,"w":0,"m":4,"oblika":"palica","roke":[{"k":-1,"s":-1,"d":0}]},{"x":1.37374,"y":5.09986,"r":0.6,"reza":2,"sirina":3,"roke":[{"k":21,"s":1},{"k":16,"s":1}]},{"x":3.37789,"y":1.79863,"r":0.55,"reza":11,"sirina":2,"roke":[]},{"x":4.82702,"y":1.74863,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":12,"s":1},{"k":6,"s":1},{"k":16,"s":1}]},{"x":4.01107,"y":0.55,"r":0.55,"reza":20,"sirina":2,"roke":[{"k":8,"s":1}]}],
+[{"x":3.69143,"y":5.95291,"r":0.7,"reza":4,"sirina":2,"roke":[]},{"x":2.64738,"y":4.42567,"r":0.85,"reza":17,"sirina":3,"roke":[{"k":4,"s":1}]},{"x":4.49714,"y":4.45597,"r":0.7,"reza":null,"sirina":2,"roke":[{"k":8,"s":1},{"k":12,"s":1},{"k":16,"s":1},{"k":0,"s":1}]},{"x":3.72581,"y":3.11152,"r":0.55,"reza":9,"sirina":2,"roke":[]},{"x":1.78262,"y":2.08,"r":1.35,"reza":18,"sirina":3,"roke":[{"k":5,"s":1},{"k":2,"s":1},{"k":23,"s":-1}]},{"x":2.31517,"y":1.94254,"r":0.5,"reza":2,"sirina":2,"roke":[]},{"x":0.13262,"y":1.04,"os":1,"h":4,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[{"k":4,"s":-1,"d":0}]},{"x":5.49714,"y":3.67597,"os":3,"h":5,"w":0,"m":4,"oblika":"palica","roke":[]},{"x":1.03262,"y":5.10024,"r":0.6,"reza":4,"sirina":2,"roke":[{"k":17,"s":1}]},{"x":0.5,"y":3.80551,"r":0.5,"reza":15,"sirina":3,"roke":[{"k":20,"s":1}]}],
+[{"x":2.99728,"y":3.50204,"r":0.7,"reza":11,"sirina":2,"roke":[{"k":23,"s":1},{"k":6,"s":1},{"k":3,"s":1}]},{"x":4.67559,"y":3.23136,"r":0.7,"reza":22,"sirina":2,"roke":[{"k":8,"s":1}]},{"x":1.95728,"y":4.50204,"os":0,"h":4,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[{"k":1,"s":1,"d":0.36669},{"k":-4,"s":1,"d":-0.35104}]},{"x":1.5,"y":1.5,"r":1.5,"reza":null,"sirina":2,"roke":[{"k":4,"s":1},{"k":0,"s":-1}]},{"x":2.19984,"y":1.48495,"r":0.5,"reza":3,"sirina":2,"roke":[]},{"x":2.31262,"y":5.30204,"r":0.5,"reza":20,"sirina":3,"roke":[{"k":2,"s":1}]},{"x":4.04281,"y":4.64631,"r":0.55,"reza":16,"sirina":2,"roke":[]},{"x":3.52567,"y":6.00096,"r":0.6,"reza":0,"sirina":3,"roke":[{"k":19,"s":1}]},{"x":0.82601,"y":5.50204,"r":0.7,"reza":11,"sirina":3,"roke":[{"k":23,"s":1}]}],
+[{"x":2.6,"y":0.85,"r":0.55,"reza":22,"sirina":2,"roke":[]},{"x":4.14345,"y":0.99231,"r":0.7,"reza":17,"sirina":3,"roke":[{"k":12,"s":1}]},{"x":3.08461,"y":2.32229,"r":0.7,"reza":6,"sirina":3,"roke":[{"k":17,"s":1},{"k":1,"s":1}]},{"x":4.76583,"y":2.57428,"r":0.7,"reza":8,"sirina":2,"roke":[{"k":17,"s":1}]},{"x":1.3,"y":0,"os":0,"h":5,"w":0,"m":4,"oblika":"L","noga":0.8,"roke":[{"k":5,"s":1,"d":0}]},{"x":3.60047,"y":4.61498,"r":1.35,"reza":3,"sirina":3,"roke":[{"k":17,"s":1},{"k":20,"s":1},{"k":14,"s":1}]},{"x":4.01461,"y":4.43895,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":22,"s":1}]},{"x":1.49449,"y":3.26781,"r":0.85,"reza":10,"sirina":3,"roke":[{"k":22,"s":1},{"k":18,"s":1}]},{"x":1.39961,"y":1.57046,"r":0.55,"reza":13,"sirina":3,"roke":[{"k":22,"s":1}]}],
+[{"x":3.52341,"y":3.74954,"r":0.85,"reza":10,"sirina":2,"roke":[{"k":19,"s":1}]},{"x":3.78276,"y":2.01887,"r":0.6,"reza":7,"sirina":3,"roke":[{"k":15,"s":1},{"k":19,"s":1}]},{"x":1.35,"y":2.51411,"r":1.35,"reza":14,"sirina":2,"roke":[{"k":2,"s":1},{"k":21,"s":1}]},{"x":1.20343,"y":2.08864,"r":0.6,"reza":3,"sirina":3,"roke":[{"k":17,"s":1}]},{"x":1.35,"y":5.16411,"os":0,"h":3,"w":2,"m":4,"oblika":"U","roke":[{"k":0,"s":-1,"d":0}]},{"x":5.12776,"y":3.36411,"r":0.5,"reza":3,"sirina":3,"roke":[{"k":11,"s":1}]},{"x":2.85223,"y":0.90684,"r":0.55,"reza":8,"sirina":2,"roke":[{"k":23,"s":1}]},{"x":4.26939,"y":0.6,"r":0.6,"reza":5,"sirina":2,"roke":[]},{"x":5.23276,"y":2.0182,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":3.97875,"y":5.54263,"r":0.7,"reza":6,"sirina":3,"roke":[{"k":17,"s":1},{"k":13,"s":1}]},{"x":2.49283,"y":5.10155,"r":0.55,"reza":6,"sirina":2,"roke":[{"k":20,"s":1}]}],
+[{"x":2.57648,"y":3.80788,"r":0.55,"reza":23,"sirina":2,"roke":[{"k":11,"s":1},{"k":18,"s":1},{"k":5,"s":1}]},{"x":1.04,"y":4.01217,"r":0.7,"reza":13,"sirina":3,"roke":[{"k":18,"s":1}]},{"x":0.78,"y":5.61217,"os":0,"h":3,"w":1.2,"m":4,"oblika":"U","roke":[{"k":1,"s":-1,"d":0}]},{"x":3.99419,"y":4.11217,"r":0.6,"reza":1,"sirina":3,"roke":[]},{"x":2.64587,"y":2.4096,"r":0.55,"reza":16,"sirina":2,"roke":[]},{"x":4.25419,"y":2.41217,"os":2,"h":3,"w":1.6,"m":4,"oblika":"U","roke":[{"k":1,"s":-1,"d":0}]},{"x":2.99394,"y":5.09171,"r":0.5,"reza":8,"sirina":3,"roke":[{"k":21,"s":1}]},{"x":1.19591,"y":2.41979,"r":0.6,"reza":11,"sirina":3,"roke":[{"k":0,"s":1}]},{"x":3.6469,"y":6.33012,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":16,"s":1}]},{"x":1.96938,"y":0.85,"r":0.85,"reza":21,"sirina":3,"roke":[{"k":4,"s":1},{"k":8,"s":1}]}],
+[{"x":3.44572,"y":3.49452,"r":0.85,"reza":4,"sirina":3,"roke":[{"k":22,"s":1},{"k":14,"s":1}]},{"x":4.84416,"y":2.44245,"r":0.6,"reza":14,"sirina":2,"roke":[]},{"x":5.14521,"y":3.91192,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":13,"s":1},{"k":17,"s":1},{"k":9,"s":1}]},{"x":4.21219,"y":4.9557,"r":0.5,"reza":3,"sirina":2,"roke":[{"k":12,"s":1}]},{"x":2.6,"y":5.30691,"r":0.85,"reza":14,"sirina":2,"roke":[{"k":20,"s":1},{"k":23,"s":1}]},{"x":1.56,"y":6.45691,"os":0,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":4,"s":-1,"d":0}]},{"x":4.11847,"y":0.85,"r":0.85,"reza":0,"sirina":2,"roke":[{"k":4,"s":1},{"k":10,"s":1}]},{"x":2.72004,"y":1.90208,"r":0.6,"reza":4,"sirina":2,"roke":[{"k":9,"s":1}]},{"x":1.47827,"y":3.13517,"r":0.85,"reza":9,"sirina":2,"roke":[{"k":1,"s":1}]}],
+[{"x":2.45,"y":4.02072,"r":0.55,"reza":7,"sirina":2,"roke":[{"k":23,"s":1}]},{"x":0.8,"y":3.76072,"os":1,"h":3,"w":1.6,"m":4,"oblika":"U","roke":[{"k":1,"s":-1,"d":0}]},{"x":3.55385,"y":5.31359,"r":0.85,"reza":9,"sirina":2,"roke":[{"k":15,"s":1},{"k":19,"s":1}]},{"x":2.51385,"y":6.46359,"os":0,"h":4,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[{"k":4,"s":-1,"d":0}]},{"x":3.90922,"y":3.49804,"r":0.7,"reza":7,"sirina":3,"roke":[{"k":18,"s":1}]},{"x":2.62402,"y":2.63158,"r":0.55,"reza":7,"sirina":2,"roke":[{"k":2,"s":1},{"k":22,"s":1}]},{"x":2.5,"y":1.18689,"r":0.6,"reza":12,"sirina":2,"roke":[{"k":6,"s":1}]},{"x":3.84652,"y":1.94931,"r":0.55,"reza":4,"sirina":2,"roke":[{"k":22,"s":1}]},{"x":5.02695,"y":1.29426,"r":0.5,"reza":5,"sirina":3,"roke":[]},{"x":3.80264,"y":0.55,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":10,"s":1},{"k":6,"s":1}]},{"x":5.13419,"y":5.78796,"r":0.5,"reza":null,"sirina":3,"roke":[{"k":13,"s":1}]}],
+[{"x":3.67749,"y":3.82823,"r":0.7,"reza":18,"sirina":2,"roke":[{"k":10,"s":1}]},{"x":1.5,"y":2.6,"r":1.5,"reza":12,"sirina":2,"roke":[{"k":2,"s":1},{"k":4,"s":1},{"k":7,"s":1},{"k":18,"s":1}]},{"x":1.00812,"y":3.09805,"r":0.5,"reza":22,"sirina":3,"roke":[{"k":9,"s":1}]},{"x":2.43561,"y":4.75572,"r":0.55,"reza":17,"sirina":3,"roke":[{"k":11,"s":1}]},{"x":0.99828,"y":4.94697,"r":0.6,"reza":19,"sirina":3,"roke":[]},{"x":4.15404,"y":6.1294,"r":1.35,"reza":null,"sirina":2,"roke":[{"k":17,"s":1},{"k":15,"s":1},{"k":23,"s":-1},{"k":21,"s":1}]},{"x":4.69033,"y":6.00734,"r":0.5,"reza":19,"sirina":3,"roke":[]},{"x":2.28,"y":0.8,"os":2,"h":4,"w":0,"m":4,"oblika":"L","noga":0.8,"roke":[]},{"x":1.91795,"y":6.00253,"r":0.5,"reza":null,"sirina":3,"roke":[{"k":20,"s":1},{"k":15,"s":1},{"k":11,"s":1}]},{"x":0.612,"y":6.34457,"r":0.55,"reza":5,"sirina":3,"roke":[{"k":19,"s":1}]}],
+[{"x":2.34,"y":4.70406,"r":0.55,"reza":null,"sirina":2,"roke":[{"k":14,"s":1},{"k":6,"s":1},{"k":0,"s":1}]},{"x":0.92623,"y":3.75999,"r":0.85,"reza":5,"sirina":3,"roke":[]},{"x":1.3,"y":5.55406,"os":0,"h":5,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[]},{"x":3.88272,"y":4.55406,"r":0.7,"reza":5,"sirina":2,"roke":[{"k":22,"s":1}]},{"x":1.59103,"y":1.35,"r":1.35,"reza":15,"sirina":3,"roke":[{"k":7,"s":1},{"k":1,"s":-1}]},{"x":2.12967,"y":1.46123,"r":0.5,"reza":4,"sirina":2,"roke":[]},{"x":3.8275,"y":2.95501,"r":0.6,"reza":9,"sirina":3,"roke":[{"k":2,"s":1},{"k":22,"s":1}]},{"x":5.17597,"y":3.61198,"r":0.6,"reza":6,"sirina":3,"roke":[]},{"x":5.0195,"y":2.22075,"r":0.5,"reza":10,"sirina":2,"roke":[{"k":6,"s":1},{"k":14,"s":1}]},{"x":5.25964,"y":5.14913,"r":0.5,"reza":4,"sirina":3,"roke":[{"k":14,"s":1}]},{"x":4.26074,"y":6.05726,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":21,"s":1}]},{"x":3.90173,"y":1.55698,"r":0.5,"reza":8,"sirina":2,"roke":[]}],
+[{"x":1.99106,"y":5.21034,"r":0.85,"reza":2,"sirina":2,"roke":[{"k":22,"s":1},{"k":9,"s":1}]},{"x":4.16183,"y":3.6904,"r":1.5,"reza":22,"sirina":3,"roke":[]},{"x":3.83184,"y":4.30774,"r":0.5,"reza":21,"sirina":3,"roke":[{"k":8,"s":1},{"k":16,"s":1}]},{"x":1.86524,"y":3.56515,"r":0.5,"reza":8,"sirina":3,"roke":[{"k":0,"s":1},{"k":19,"s":1}]},{"x":0.60705,"y":3.89218,"r":0.5,"reza":null,"sirina":2,"roke":[{"k":23,"s":1},{"k":18,"s":1}]},{"x":2.3,"y":2.34,"r":0.5,"reza":16,"sirina":3,"roke":[{"k":2,"s":1}]},{"x":1.5,"y":1.3,"os":1,"h":5,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[{"k":4,"s":-1,"d":0},{"k":5,"s":1,"d":-0.41462}]},{"x":0.7,"y":6.23781,"r":0.5,"reza":1,"sirina":3,"roke":[]},{"x":3.34601,"y":1.48656,"r":0.55,"reza":18,"sirina":3,"roke":[{"k":9,"s":1}]},{"x":4.79167,"y":1.37452,"r":0.6,"reza":21,"sirina":2,"roke":[{"k":7,"s":1},{"k":12,"s":1}]},{"x":0.6,"y":2.4922,"r":0.6,"reza":23,"sirina":2,"roke":[{"k":12,"s":1}]}],
+[{"x":3.92986,"y":2.35,"r":0.85,"reza":5,"sirina":2,"roke":[{"k":12,"s":1},{"k":18,"s":1}]},{"x":5.07986,"y":1.57,"os":1,"h":4,"w":0,"m":4,"oblika":"palica","roke":[{"k":3,"s":1,"d":0}]},{"x":4.17986,"y":4.08205,"r":0.6,"reza":null,"sirina":2,"roke":[{"k":17,"s":1},{"k":13,"s":1},{"k":6,"s":1}]},{"x":2.86247,"y":3.60825,"r":0.5,"reza":14,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":2.07998,"y":2.32851,"r":0.7,"reza":17,"sirina":3,"roke":[{"k":4,"s":1}]},{"x":1.38749,"y":3.88108,"r":0.7,"reza":null,"sirina":3,"roke":[{"k":23,"s":1},{"k":16,"s":1}]},{"x":0.55,"y":2.57681,"r":0.55,"reza":10,"sirina":2,"roke":[{"k":23,"s":1}]},{"x":3.40986,"y":0.6,"os":0,"h":3,"w":1.2,"m":4,"oblika":"U","roke":[]},{"x":4.07986,"y":5.67892,"r":0.7,"reza":20,"sirina":3,"roke":[]},{"x":2.79406,"y":4.90645,"r":0.5,"reza":21,"sirina":2,"roke":[{"k":2,"s":1}]},{"x":2.60251,"y":6.29328,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":22,"s":1},{"k":19,"s":1}]}],
+[{"x":2.55,"y":4.89435,"r":0.55,"reza":19,"sirina":2,"roke":[]},{"x":3.47885,"y":3.47053,"r":0.85,"reza":14,"sirina":2,"roke":[{"k":8,"s":1}]},{"x":2.69885,"y":2.32053,"os":0,"h":5,"w":0,"m":4,"oblika":"palica","roke":[{"k":3,"s":1,"d":0},{"k":-2,"s":-1,"d":-0.19335}]},{"x":1.7,"y":5.67435,"os":3,"h":5,"w":0,"m":4,"oblika":"palica","roke":[{"k":3,"s":1,"d":0},{"k":0,"s":-1,"d":-0.11904}]},{"x":2.12858,"y":1.42053,"r":0.6,"reza":11,"sirina":2,"roke":[]},{"x":3.525,"y":1.52053,"r":0.5,"reza":0,"sirina":2,"roke":[{"k":12,"s":1},{"k":6,"s":1}]},{"x":0.7,"y":5.7053,"r":0.7,"reza":16,"sirina":3,"roke":[]},{"x":4.19066,"y":5.33958,"r":0.85,"reza":9,"sirina":2,"roke":[{"k":13,"s":1},{"k":17,"s":1},{"k":20,"s":1}]},{"x":0.7,"y":0.7,"r":0.7,"reza":null,"sirina":2,"roke":[{"k":2,"s":1}]},{"x":5.17686,"y":3.89392,"r":0.6,"reza":4,"sirina":3,"roke":[{"k":13,"s":1}]}],
+[{"x":4.77432,"y":2.7595,"r":0.85,"reza":16,"sirina":3,"roke":[{"k":10,"s":1},{"k":7,"s":1}]},{"x":2.70954,"y":1.35,"r":1.35,"reza":14,"sirina":3,"roke":[{"k":21,"s":-1},{"k":8,"s":1},{"k":5,"s":1}]},{"x":3.00716,"y":1.01247,"r":0.6,"reza":15,"sirina":2,"roke":[]},{"x":1.19829,"y":3.34152,"r":0.85,"reza":6,"sirina":2,"roke":[{"k":17,"s":1}]},{"x":0.55,"y":1.76998,"r":0.55,"reza":16,"sirina":3,"roke":[{"k":23,"s":1}]},{"x":3.20984,"y":3.54367,"r":0.6,"reza":13,"sirina":3,"roke":[]},{"x":4.37173,"y":4.41115,"r":0.55,"reza":3,"sirina":2,"roke":[{"k":10,"s":1}]},{"x":3.09666,"y":4.98925,"r":0.55,"reza":1,"sirina":2,"roke":[{"k":18,"s":1}]},{"x":4.25855,"y":5.85672,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":18,"s":1},{"k":14,"s":1},{"k":11,"s":1}]},{"x":2.90473,"y":6.37603,"r":0.55,"reza":3,"sirina":2,"roke":[{"k":19,"s":1}]}],
+[{"x":1.22324,"y":3.7104,"r":0.55,"reza":20,"sirina":2,"roke":[{"k":4,"s":1},{"k":8,"s":1}]},{"x":2.54731,"y":3.44708,"r":0.5,"reza":20,"sirina":2,"roke":[{"k":11,"s":1},{"k":2,"s":1}]},{"x":0.80473,"y":2.42691,"r":0.5,"reza":23,"sirina":3,"roke":[{"k":5,"s":1}]},{"x":2.24493,"y":5.06913,"r":0.85,"reza":0,"sirina":3,"roke":[]},{"x":3.86167,"y":4.16989,"r":0.7,"reza":18,"sirina":2,"roke":[{"k":10,"s":1}]},{"x":2.16603,"y":2.1,"r":0.6,"reza":11,"sirina":3,"roke":[{"k":5,"s":1}]},{"x":0.55,"y":4.93789,"r":0.55,"reza":23,"sirina":2,"roke":[{"k":5,"s":1}]},{"x":3.28493,"y":6.21913,"os":2,"h":5,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[{"k":4,"s":1,"d":0}]},{"x":1.12603,"y":0.6,"os":0,"h":4,"w":1.2,"m":4,"oblika":"U","roke":[{"k":4,"s":1,"d":0}]},{"x":1.01295,"y":6.312,"r":0.6,"reza":7,"sirina":3,"roke":[{"k":21,"s":1}]},{"x":3.14893,"y":0.9669,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":9,"s":1}]},{"x":4.84367,"y":5.36913,"r":0.55,"reza":22,"sirina":2,"roke":[{"k":15,"s":1}]}],
+[{"x":3.6415,"y":3.44262,"r":0.55,"reza":2,"sirina":3,"roke":[{"k":18,"s":1}]},{"x":4.6815,"y":2.59262,"os":2,"h":4,"w":0,"m":4,"oblika":"palica","roke":[{"k":3,"s":1,"d":-0.01935}]},{"x":1.59211,"y":4.24262,"r":1.35,"reza":3,"sirina":2,"roke":[{"k":23,"s":1},{"k":14,"s":-1},{"k":17,"s":1}]},{"x":1.1846,"y":4.05173,"r":0.6,"reza":7,"sirina":3,"roke":[]},{"x":4.4215,"y":5.29262,"os":2,"h":4,"w":2,"m":4,"oblika":"U","roke":[{"k":3,"s":1,"d":0}]},{"x":3.90653,"y":1.74262,"r":0.55,"reza":10,"sirina":3,"roke":[]},{"x":5.2556,"y":1.79262,"r":0.5,"reza":13,"sirina":2,"roke":[{"k":6,"s":1}]},{"x":4.67231,"y":0.63083,"r":0.5,"reza":null,"sirina":3,"roke":[{"k":8,"s":1},{"k":4,"s":1},{"k":12,"s":1}]},{"x":3.37891,"y":0.5,"r":0.5,"reza":13,"sirina":3,"roke":[{"k":4,"s":1}]},{"x":2.52094,"y":1.5423,"r":0.55,"reza":11,"sirina":3,"roke":[{"k":1,"s":1},{"k":21,"s":1}]},{"x":0.85,"y":1.85531,"r":0.85,"reza":10,"sirina":3,"roke":[]}],
+[{"x":2.27757,"y":1.86854,"r":0.55,"reza":4,"sirina":2,"roke":[]},{"x":2.81554,"y":3.32219,"r":0.7,"reza":23,"sirina":2,"roke":[{"k":13,"s":1},{"k":4,"s":1}]},{"x":1.26937,"y":2.91066,"r":0.6,"reza":16,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":0.92646,"y":1.50179,"r":0.55,"reza":19,"sirina":3,"roke":[{"k":1,"s":1},{"k":5,"s":1}]},{"x":4.46669,"y":1.65,"r":1.35,"reza":null,"sirina":3,"roke":[{"k":12,"s":1},{"k":9,"s":1},{"k":7,"s":-1},{"k":18,"s":1}]},{"x":4.30698,"y":2.0707,"r":0.6,"reza":4,"sirina":2,"roke":[]},{"x":3.68669,"y":0,"os":0,"h":5,"w":0,"m":4,"oblika":"palica","roke":[]},{"x":1.35,"y":5.15922,"r":1.35,"reza":23,"sirina":2,"roke":[{"k":4,"s":1}]},{"x":1.05602,"y":5.49992,"r":0.6,"reza":23,"sirina":2,"roke":[{"k":9,"s":1}]},{"x":3.50385,"y":4.71097,"r":0.55,"reza":11,"sirina":2,"roke":[{"k":2,"s":1}]},{"x":3.36786,"y":6.15458,"r":0.6,"reza":6,"sirina":2,"roke":[{"k":14,"s":1},{"k":18,"s":1},{"k":22,"s":1}]},{"x":4.66111,"y":5.49884,"r":0.55,"reza":19,"sirina":3,"roke":[]},{"x":2.30515,"y":7.14106,"r":0.55,"reza":1,"sirina":2,"roke":[{"k":6,"s":1}]}],
+[{"x":1.57916,"y":4.15,"r":0.55,"reza":0,"sirina":2,"roke":[{"k":18,"s":1},{"k":9,"s":1}]},{"x":2.92282,"y":4.28071,"r":0.5,"reza":20,"sirina":2,"roke":[{"k":12,"s":1}]},{"x":4.72282,"y":3.50071,"os":1,"h":3,"w":2,"m":4,"oblika":"U","roke":[{"k":3,"s":1,"d":0}]},{"x":1.05916,"y":3.3,"os":2,"h":4,"w":0,"m":4,"oblika":"palica","roke":[{"k":-2,"s":1,"d":0.30446}]},{"x":2.16441,"y":5.74608,"r":0.85,"reza":8,"sirina":3,"roke":[{"k":20,"s":1}]},{"x":0.6385,"y":5.11832,"r":0.5,"reza":15,"sirina":2,"roke":[{"k":1,"s":1},{"k":6,"s":1}]},{"x":1.5,"y":1.5,"r":1.5,"reza":13,"sirina":3,"roke":[]},{"x":2.16625,"y":1.71475,"r":0.5,"reza":null,"sirina":3,"roke":[{"k":1,"s":1}]},{"x":0.6575,"y":6.41818,"r":0.5,"reza":14,"sirina":3,"roke":[]},{"x":3.80544,"y":5.30222,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":15,"s":1},{"k":11,"s":1},{"k":21,"s":1}]},{"x":4.74757,"y":4.2,"r":0.6,"reza":13,"sirina":2,"roke":[{"k":5,"s":1}]},{"x":5.17657,"y":5.58509,"r":0.55,"reza":2,"sirina":2,"roke":[]}],
+[{"x":4.04751,"y":2.70921,"r":0.85,"reza":6,"sirina":2,"roke":[{"k":11,"s":1}]},{"x":2.41376,"y":3.17915,"r":0.55,"reza":6,"sirina":2,"roke":[{"k":12,"s":1}]},{"x":3.32044,"y":4.24588,"r":0.55,"reza":19,"sirina":2,"roke":[{"k":15,"s":1},{"k":6,"s":1}]},{"x":2.54044,"y":5.09588,"os":2,"h":5,"w":0,"m":4,"oblika":"palica","roke":[{"k":-2,"s":-1,"d":-0.45973}]},{"x":1.73083,"y":5.94588,"r":0.55,"reza":3,"sirina":3,"roke":[{"k":18,"s":1}]},{"x":3.17997,"y":5.99588,"r":0.6,"reza":11,"sirina":3,"roke":[]},{"x":3.95997,"y":6.89588,"os":0,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":-3,"s":-1,"d":0}]},{"x":0.86698,"y":3.27909,"r":0.7,"reza":7,"sirina":2,"roke":[{"k":11,"s":1}]},{"x":3.15185,"y":1.32346,"r":0.5,"reza":null,"sirina":2,"roke":[{"k":4,"s":1},{"k":14,"s":1}]},{"x":1.98605,"y":1.89869,"r":0.5,"reza":null,"sirina":2,"roke":[{"k":5,"s":1},{"k":13,"s":1}]},{"x":2.04539,"y":0.55,"r":0.55,"reza":13,"sirina":3,"roke":[]},{"x":0.6,"y":1.70152,"r":0.6,"reza":16,"sirina":3,"roke":[{"k":5,"s":1}]}],
+[{"x":2.92396,"y":3.93373,"r":0.85,"reza":18,"sirina":2,"roke":[{"k":12,"s":1}]},{"x":1.62396,"y":5.08373,"os":0,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":5,"s":-1,"d":0},{"k":-3,"s":-1,"d":0.30769},{"k":6,"s":1,"d":0.05812},{"k":-4,"s":1,"d":-0.13062}]},{"x":0.92396,"y":3.93373,"r":0.85,"reza":16,"sirina":2,"roke":[]},{"x":3.96396,"y":2.78373,"os":2,"h":5,"w":0,"m":4,"oblika":"L","noga":0.8,"roke":[{"k":4,"s":-1,"d":0},{"k":-2,"s":-1,"d":-0.43585}]},{"x":1.89907,"y":5.88373,"r":0.5,"reza":5,"sirina":3,"roke":[{"k":0,"s":1},{"k":12,"s":1}]},{"x":3.19907,"y":5.88373,"r":0.5,"reza":12,"sirina":2,"roke":[]},{"x":3.19991,"y":1.63373,"r":0.85,"reza":null,"sirina":3,"roke":[{"k":6,"s":1},{"k":11,"s":1},{"k":15,"s":1}]},{"x":1.22616,"y":1.9567,"r":0.85,"reza":23,"sirina":2,"roke":[{"k":7,"s":1}]},{"x":4.59728,"y":3.63373,"r":0.55,"reza":1,"sirina":2,"roke":[{"k":11,"s":1}]},{"x":2.0011,"y":0.5,"r":0.5,"reza":20,"sirina":2,"roke":[{"k":8,"s":1},{"k":14,"s":1}]},{"x":0.55,"y":5.93373,"r":0.55,"reza":16,"sirina":2,"roke":[{"k":9,"s":1}]}],
+[{"x":4.6285,"y":3.15355,"r":0.55,"reza":1,"sirina":2,"roke":[]},{"x":3.17234,"y":2.62242,"r":0.7,"reza":17,"sirina":2,"roke":[{"k":1,"s":1}]},{"x":3.37775,"y":4.96342,"r":1.35,"reza":6,"sirina":2,"roke":[{"k":20,"s":1},{"k":18,"s":1},{"k":11,"s":-1},{"k":23,"s":1}]},{"x":2.95689,"y":5.12271,"r":0.6,"reza":16,"sirina":2,"roke":[]},{"x":2.91234,"y":1.62242,"os":2,"h":4,"w":0,"m":4,"oblika":"palica","roke":[{"k":-1,"s":-1,"d":0}]},{"x":1.89411,"y":3.40736,"r":0.5,"reza":15,"sirina":2,"roke":[{"k":22,"s":1},{"k":3,"s":1}]},{"x":5.40796,"y":4.25579,"r":0.5,"reza":20,"sirina":2,"roke":[]},{"x":6.20796,"y":5.55579,"os":3,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":5,"s":-1,"d":0}]},{"x":1.15763,"y":4.59799,"r":0.6,"reza":7,"sirina":2,"roke":[{"k":20,"s":1}]},{"x":0.55,"y":3.28144,"r":0.55,"reza":11,"sirina":3,"roke":[{"k":0,"s":1},{"k":4,"s":1}]},{"x":3.36873,"y":0.77242,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":6,"s":1},{"k":12,"s":1}]},{"x":2.01965,"y":0.82242,"r":0.5,"reza":17,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":0.76027,"y":0.5,"r":0.5,"reza":7,"sirina":2,"roke":[{"k":1,"s":1}]}],
+[{"x":1.85313,"y":4.59163,"r":0.85,"reza":7,"sirina":3,"roke":[{"k":21,"s":1}]},{"x":4.20251,"y":5.44626,"r":1.35,"reza":3,"sirina":2,"roke":[{"k":13,"s":1},{"k":16,"s":1},{"k":19,"s":1}]},{"x":4.55566,"y":5.02461,"r":0.5,"reza":8,"sirina":3,"roke":[{"k":21,"s":1}]},{"x":3.14999,"y":3.57151,"r":0.5,"reza":4,"sirina":3,"roke":[{"k":18,"s":1}]},{"x":0.70313,"y":5.11163,"os":3,"h":4,"w":0,"m":4,"oblika":"L","noga":0.8,"roke":[{"k":2,"s":1,"d":0}]},{"x":2.98965,"y":2.18072,"r":0.6,"reza":14,"sirina":3,"roke":[]},{"x":4.69618,"y":2.99548,"r":0.85,"reza":6,"sirina":3,"roke":[{"k":11,"s":1},{"k":18,"s":1}]},{"x":1.85313,"y":0.85,"r":0.85,"reza":16,"sirina":2,"roke":[{"k":3,"s":1},{"k":9,"s":1}]},{"x":3.55312,"y":0.84468,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":8,"s":1},{"k":12,"s":1},{"k":1,"s":1}]},{"x":1.55313,"y":2.91831,"r":0.55,"reza":22,"sirina":3,"roke":[{"k":5,"s":1},{"k":12,"s":1}]},{"x":0.55,"y":1.94172,"r":0.55,"reza":12,"sirina":2,"roke":[{"k":3,"s":1}]},{"x":4.8753,"y":1.30495,"r":0.55,"reza":11,"sirina":2,"roke":[]}],
+[{"x":3.29712,"y":2.51984,"r":0.55,"reza":16,"sirina":2,"roke":[]},{"x":4.14712,"y":1.47984,"os":3,"h":5,"w":0,"m":4,"oblika":"palica","roke":[{"k":-4,"s":-1,"d":0},{"k":2,"s":1,"d":0.33419}]},{"x":4.94712,"y":2.26937,"r":0.5,"reza":null,"sirina":2,"roke":[{"k":12,"s":1},{"k":5,"s":1}]},{"x":2.49712,"y":4.56923,"r":1.35,"reza":4,"sirina":2,"roke":[{"k":19,"s":1},{"k":10,"s":1}]},{"x":2.04745,"y":4.55205,"r":0.6,"reza":6,"sirina":2,"roke":[{"k":12,"s":1}]},{"x":0.6,"y":5.77895,"r":0.6,"reza":14,"sirina":2,"roke":[]},{"x":4.67619,"y":4.872,"r":0.55,"reza":2,"sirina":2,"roke":[{"k":13,"s":1},{"k":20,"s":1}]},{"x":1.64,"y":7.27895,"os":2,"h":4,"w":1.2,"m":4,"oblika":"U","roke":[{"k":4,"s":1,"d":0}]},{"x":5.04712,"y":0.87295,"r":0.6,"reza":19,"sirina":2,"roke":[]},{"x":5.23494,"y":3.58833,"r":0.55,"reza":12,"sirina":3,"roke":[{"k":0,"s":1}]},{"x":6.08494,"y":3.06833,"os":1,"h":5,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[]},{"x":5.57538,"y":5.87895,"r":0.5,"reza":null,"sirina":2,"roke":[{"k":15,"s":1},{"k":8,"s":1}]},{"x":3.14712,"y":0.7,"r":0.7,"reza":11,"sirina":3,"roke":[{"k":0,"s":1}]},{"x":4.93801,"y":7.12545,"r":0.6,"reza":15,"sirina":2,"roke":[]}],
+[{"x":2.36312,"y":6.58619,"r":0.85,"reza":15,"sirina":2,"roke":[]},{"x":4.05359,"y":6.40645,"r":0.55,"reza":4,"sirina":3,"roke":[{"k":12,"s":1},{"k":18,"s":1}]},{"x":3.79602,"y":5.03035,"r":0.55,"reza":5,"sirina":3,"roke":[{"k":14,"s":1},{"k":20,"s":1}]},{"x":1.97219,"y":3.80005,"r":1.35,"reza":19,"sirina":2,"roke":[{"k":0,"s":1}]},{"x":1.956,"y":4.24976,"r":0.6,"reza":2,"sirina":2,"roke":[{"k":6,"s":1}]},{"x":5.11654,"y":5.49534,"r":0.55,"reza":null,"sirina":2,"roke":[{"k":9,"s":1},{"k":13,"s":1},{"k":0,"s":1}]},{"x":3.94203,"y":2.51856,"r":0.7,"reza":23,"sirina":3,"roke":[{"k":10,"s":1}]},{"x":4.63134,"y":3.90686,"r":0.55,"reza":11,"sirina":2,"roke":[{"k":16,"s":1}]},{"x":5.96654,"y":6.01534,"os":3,"h":5,"w":0,"m":4,"oblika":"palica","roke":[]},{"x":4.96654,"y":1.16196,"r":0.7,"reza":17,"sirina":2,"roke":[{"k":8,"s":1},{"k":6,"s":1}]},{"x":3.14304,"y":0.85,"r":0.85,"reza":null,"sirina":2,"roke":[{"k":4,"s":1},{"k":1,"s":1},{"k":12,"s":1}]},{"x":1.14636,"y":0.96517,"r":0.85,"reza":19,"sirina":2,"roke":[]},{"x":0.7,"y":5.77592,"r":0.7,"reza":14,"sirina":3,"roke":[{"k":2,"s":1},{"k":20,"s":1},{"k":5,"s":1}]}],
+[{"x":3.41856,"y":4.50448,"r":0.7,"reza":7,"sirina":3,"roke":[{"k":15,"s":1}]},{"x":2.15227,"y":3.52646,"r":0.6,"reza":0,"sirina":3,"roke":[{"k":7,"s":1}]},{"x":1.89882,"y":5.00489,"r":0.6,"reza":16,"sirina":2,"roke":[{"k":23,"s":1}]},{"x":0.5,"y":5.06226,"r":0.5,"reza":13,"sirina":3,"roke":[{"k":0,"s":1},{"k":4,"s":1},{"k":19,"s":1}]},{"x":4.19856,"y":2.90448,"os":2,"h":4,"w":1.2,"m":4,"oblika":"U","roke":[{"k":3,"s":-1,"d":0},{"k":-4,"s":1,"d":0.18696}]},{"x":1.14784,"y":6.30336,"r":0.6,"reza":12,"sirina":3,"roke":[{"k":0,"s":1}]},{"x":5.18995,"y":1.45448,"r":0.55,"reza":20,"sirina":2,"roke":[{"k":12,"s":1}]},{"x":2.64784,"y":6.3045,"r":0.6,"reza":7,"sirina":2,"roke":[{"k":16,"s":1}]},{"x":4.38373,"y":6.08275,"r":0.85,"reza":21,"sirina":3,"roke":[{"k":16,"s":1},{"k":12,"s":1}]},{"x":3.84088,"y":1.50448,"r":0.5,"reza":14,"sirina":3,"roke":[]},{"x":1.58171,"y":1.35,"r":1.35,"reza":null,"sirina":2,"roke":[{"k":5,"s":1},{"k":10,"s":-1}]},{"x":1.09346,"y":1.60321,"r":0.5,"reza":23,"sirina":3,"roke":[]}],
+[{"x":3.6274,"y":3.2766,"r":0.85,"reza":23,"sirina":2,"roke":[{"k":11,"s":1},{"k":15,"s":1}]},{"x":4.4074,"y":4.4266,"os":2,"h":6,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[{"k":3,"s":1,"d":0},{"k":3,"s":-1,"d":-0.45519}]},{"x":2.01495,"y":3.6266,"r":0.5,"reza":14,"sirina":2,"roke":[{"k":6,"s":1}]},{"x":2.17177,"y":2.13482,"r":0.7,"reza":9,"sirina":3,"roke":[]},{"x":0.85,"y":2.9444,"r":0.55,"reza":17,"sirina":2,"roke":[{"k":2,"s":1},{"k":22,"s":1},{"k":12,"s":1},{"k":6,"s":1}]},{"x":4.7774,"y":1.7166,"os":1,"h":6,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[{"k":6,"s":1,"d":0},{"k":3,"s":-1,"d":0.09654},{"k":-3,"s":1,"d":0.08004}]},{"x":5.6274,"y":2.5217,"r":0.55,"reza":19,"sirina":3,"roke":[]},{"x":0,"y":3.7244,"os":3,"h":4,"w":0,"m":4,"oblika":"palica","roke":[]},{"x":3.74575,"y":6.0766,"r":1.35,"reza":20,"sirina":3,"roke":[]},{"x":3.52444,"y":5.57309,"r":0.5,"reza":null,"sirina":3,"roke":[{"k":16,"s":1}]},{"x":3.9774,"y":0.95741,"r":0.5,"reza":18,"sirina":3,"roke":[]},{"x":2.62379,"y":0.6,"r":0.6,"reza":16,"sirina":2,"roke":[{"k":1,"s":1}]},{"x":0.89904,"y":4.29351,"r":0.5,"reza":11,"sirina":3,"roke":[{"k":22,"s":1},{"k":5,"s":1}]},{"x":1.42649,"y":5.69771,"r":0.7,"reza":14,"sirina":2,"roke":[]},{"x":1.8479,"y":7.18933,"r":0.55,"reza":null,"sirina":2,"roke":[{"k":17,"s":1}]}],
+[{"x":5.22119,"y":5.25107,"r":0.85,"reza":19,"sirina":2,"roke":[]},{"x":3.56756,"y":4.8567,"r":0.55,"reza":14,"sirina":2,"roke":[{"k":1,"s":1}]},{"x":4.49125,"y":2.86,"r":1.35,"reza":0,"sirina":3,"roke":[{"k":8,"s":1},{"k":10,"s":1}]},{"x":4.33326,"y":2.43865,"r":0.6,"reza":7,"sirina":3,"roke":[{"k":17,"s":1}]},{"x":2.55,"y":3.89515,"r":0.55,"reza":18,"sirina":3,"roke":[{"k":3,"s":1},{"k":12,"s":1}]},{"x":6.14125,"y":1.56,"os":1,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":5,"s":1,"d":0}]},{"x":1.7,"y":4.67515,"os":3,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":3,"s":-1,"d":0.06608}]},{"x":3.70161,"y":6.5514,"r":0.85,"reza":13,"sirina":2,"roke":[{"k":21,"s":1},{"k":18,"s":1}]},{"x":2.6,"y":1.64112,"r":0.6,"reza":13,"sirina":2,"roke":[{"k":2,"s":1},{"k":18,"s":1}]},{"x":5.47334,"y":7.0838,"r":0.7,"reza":null,"sirina":2,"roke":[{"k":17,"s":1},{"k":13,"s":1}]},{"x":2.08,"y":0.74112,"os":0,"h":5,"w":0,"m":4,"oblika":"L","noga":0.8,"roke":[]},{"x":5.34125,"y":0.88516,"r":0.5,"reza":16,"sirina":2,"roke":[{"k":8,"s":1},{"k":0,"s":1}]},{"x":0.7,"y":5.36458,"r":0.7,"reza":14,"sirina":3,"roke":[{"k":19,"s":1}]},{"x":0.9,"y":3.87797,"r":0.5,"reza":18,"sirina":3,"roke":[]}],
+[{"x":2.35,"y":5.5941,"r":0.85,"reza":21,"sirina":2,"roke":[{"k":2,"s":1}]},{"x":3.40999,"y":4.07788,"r":0.7,"reza":null,"sirina":2,"roke":[{"k":13,"s":1},{"k":2,"s":1}]},{"x":1.59037,"y":3.74398,"r":0.85,"reza":21,"sirina":3,"roke":[{"k":5,"s":1}]},{"x":0.44037,"y":2.96398,"os":3,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":-3,"s":1,"d":0}]},{"x":0.6,"y":5.8541,"os":3,"h":3,"w":1.2,"m":4,"oblika":"U","roke":[{"k":1,"s":1,"d":0}]},{"x":3,"y":1.5,"r":1.5,"reza":11,"sirina":2,"roke":[{"k":23,"s":-1},{"k":3,"s":1}]},{"x":3.66476,"y":1.2807,"r":0.5,"reza":10,"sirina":2,"roke":[]},{"x":5.03624,"y":3.19595,"r":0.85,"reza":19,"sirina":2,"roke":[{"k":3,"s":1}]},{"x":4.71656,"y":4.81468,"r":0.5,"reza":8,"sirina":2,"roke":[{"k":19,"s":1},{"k":3,"s":1}]},{"x":4.18983,"y":6.37835,"r":0.85,"reza":10,"sirina":2,"roke":[{"k":22,"s":1},{"k":1,"s":1}]},{"x":2.53876,"y":7.28359,"r":0.55,"reza":9,"sirina":2,"roke":[{"k":18,"s":1}]},{"x":5.68543,"y":5.68145,"r":0.5,"reza":22,"sirina":2,"roke":[{"k":6,"s":1}]},{"x":5.7259,"y":6.98082,"r":0.5,"reza":12,"sirina":2,"roke":[]}],
+[{"x":2.97147,"y":5.51743,"r":0.55,"reza":2,"sirina":2,"roke":[{"k":14,"s":1}]},{"x":4.11351,"y":4.70764,"r":0.55,"reza":null,"sirina":3,"roke":[{"k":10,"s":1},{"k":14,"s":1},{"k":2,"s":1}]},{"x":1.93147,"y":6.36743,"os":2,"h":5,"w":0,"m":4,"oblika":"palica","roke":[{"k":-4,"s":1,"d":0},{"k":-3,"s":-1,"d":-0.13138}]},{"x":2.84119,"y":4.1235,"r":0.55,"reza":15,"sirina":3,"roke":[{"k":6,"s":1},{"k":10,"s":1}]},{"x":4.34756,"y":2.52012,"r":1.35,"reza":18,"sirina":2,"roke":[{"k":9,"s":1},{"k":12,"s":1}]},{"x":4.82544,"y":2.24784,"r":0.5,"reza":17,"sirina":2,"roke":[{"k":22,"s":1}]},{"x":5.99756,"y":1.48012,"os":3,"h":5,"w":0,"m":4,"oblika":"palica","roke":[{"k":-4,"s":-1,"d":0}]},{"x":5.19756,"y":5.51219,"r":0.5,"reza":17,"sirina":2,"roke":[]},{"x":1.69916,"y":4.9333,"r":0.55,"reza":0,"sirina":2,"roke":[]},{"x":1.60248,"y":3.58676,"r":0.5,"reza":15,"sirina":3,"roke":[{"k":2,"s":1},{"k":6,"s":1}]},{"x":2.74563,"y":7.26743,"r":0.6,"reza":11,"sirina":3,"roke":[]},{"x":2.19938,"y":2.4319,"r":0.5,"reza":12,"sirina":2,"roke":[]},{"x":2.57325,"y":0.97924,"r":0.7,"reza":18,"sirina":2,"roke":[{"k":3,"s":1}]},{"x":0.7,"y":2.38862,"r":0.7,"reza":9,"sirina":3,"roke":[{"k":4,"s":1},{"k":0,"s":1}]},{"x":0.89634,"y":0.7,"r":0.7,"reza":11,"sirina":2,"roke":[{"k":1,"s":1},{"k":6,"s":1}]},{"x":1.29649,"y":7.21743,"r":0.55,"reza":13,"sirina":2,"roke":[{"k":0,"s":1},{"k":18,"s":1}]}],
+[{"x":0.99929,"y":2.77499,"r":0.85,"reza":null,"sirina":2,"roke":[{"k":4,"s":1},{"k":0,"s":1},{"k":21,"s":1}]},{"x":2.12045,"y":5.00949,"r":1.35,"reza":9,"sirina":3,"roke":[{"k":0,"s":1},{"k":4,"s":1}]},{"x":1.68305,"y":4.67605,"r":0.5,"reza":0,"sirina":3,"roke":[{"k":14,"s":1}]},{"x":2.64256,"y":2.92386,"r":0.5,"reza":8,"sirina":3,"roke":[]},{"x":2.35,"y":1.3,"r":0.85,"reza":0,"sirina":2,"roke":[{"k":12,"s":1}]},{"x":3.78717,"y":2.20805,"r":0.55,"reza":1,"sirina":3,"roke":[{"k":10,"s":1}]},{"x":0.6,"y":0.78,"os":1,"h":3,"w":1.2,"m":4,"oblika":"U","roke":[]},{"x":3.77045,"y":5.78949,"os":1,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":5,"s":1,"d":-0.40442}]},{"x":4.62045,"y":5.40339,"r":0.55,"reza":13,"sirina":3,"roke":[]},{"x":4.57045,"y":6.75246,"r":0.5,"reza":null,"sirina":2,"roke":[{"k":18,"s":1},{"k":12,"s":1}]},{"x":4.92045,"y":3.73007,"r":0.85,"reza":0,"sirina":2,"roke":[{"k":7,"s":1},{"k":12,"s":1}]},{"x":4.67045,"y":1.05812,"r":0.6,"reza":20,"sirina":2,"roke":[{"k":9,"s":1},{"k":3,"s":1}]},{"x":5.59935,"y":2.17151,"r":0.55,"reza":22,"sirina":2,"roke":[{"k":8,"s":1}]},{"x":2.97045,"y":6.98434,"r":0.5,"reza":2,"sirina":3,"roke":[]}],
+[{"x":3.86854,"y":2.61887,"r":0.7,"reza":0,"sirina":3,"roke":[{"k":5,"s":1}]},{"x":5.38804,"y":3.12,"r":0.6,"reza":21,"sirina":2,"roke":[{"k":13,"s":1},{"k":9,"s":1}]},{"x":2.82854,"y":1.61887,"os":2,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":-4,"s":-1,"d":0},{"k":5,"s":-1,"d":0.10977},{"k":-3,"s":1,"d":-0.38315}]},{"x":6.28804,"y":1.56,"os":1,"h":6,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[{"k":6,"s":1,"d":0}]},{"x":1.5,"y":3.41887,"r":1.5,"reza":8,"sirina":2,"roke":[{"k":23,"s":1},{"k":16,"s":-1}]},{"x":1.12323,"y":2.82891,"r":0.5,"reza":5,"sirina":2,"roke":[]},{"x":4.30529,"y":4.1581,"r":0.6,"reza":17,"sirina":2,"roke":[]},{"x":5.43804,"y":5.0633,"r":0.55,"reza":null,"sirina":2,"roke":[{"k":15,"s":1},{"k":6,"s":1}]},{"x":5.38804,"y":6.51244,"r":0.6,"reza":7,"sirina":3,"roke":[]},{"x":3.16194,"y":5.48296,"r":0.85,"reza":3,"sirina":2,"roke":[{"k":15,"s":1},{"k":21,"s":1}]},{"x":4.00802,"y":6.95746,"r":0.55,"reza":18,"sirina":3,"roke":[{"k":23,"s":1},{"k":12,"s":1}]},{"x":2.61454,"y":7.09241,"r":0.55,"reza":6,"sirina":3,"roke":[{"k":19,"s":1}]},{"x":3.70816,"y":0.81887,"r":0.5,"reza":12,"sirina":2,"roke":[{"k":5,"s":1}]}],
+[{"x":3.78876,"y":3.78545,"r":0.7,"reza":20,"sirina":2,"roke":[{"k":14,"s":1},{"k":7,"s":1}]},{"x":4.78876,"y":3.00545,"os":3,"h":5,"w":0,"m":4,"oblika":"palica","roke":[{"k":-3,"s":-1,"d":0}]},{"x":3.93876,"y":2.24272,"r":0.55,"reza":13,"sirina":2,"roke":[{"k":6,"s":1},{"k":0,"s":1},{"k":18,"s":1}]},{"x":3.78876,"y":0.7,"r":0.7,"reza":11,"sirina":3,"roke":[]},{"x":1.76617,"y":2.58894,"r":1.35,"reza":12,"sirina":2,"roke":[{"k":18,"s":-1}]},{"x":1.80514,"y":2.04032,"r":0.5,"reza":7,"sirina":2,"roke":[]},{"x":2.98876,"y":6.15399,"r":1.5,"reza":23,"sirina":2,"roke":[{"k":5,"s":-1},{"k":10,"s":1}]},{"x":3.16848,"y":6.72644,"r":0.6,"reza":20,"sirina":2,"roke":[]},{"x":5.58876,"y":3.83173,"r":0.5,"reza":0,"sirina":3,"roke":[{"k":12,"s":1},{"k":18,"s":1}]},{"x":0.6,"y":5.92196,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":0,"s":1},{"k":20,"s":1}]},{"x":0.95319,"y":7.32829,"r":0.55,"reza":4,"sirina":2,"roke":[]},{"x":5.68876,"y":2.43531,"r":0.6,"reza":19,"sirina":3,"roke":[{"k":12,"s":1}]},{"x":1.23007,"y":4.67176,"r":0.5,"reza":12,"sirina":3,"roke":[{"k":19,"s":1},{"k":3,"s":1}]},{"x":5.72321,"y":5.17502,"r":0.55,"reza":0,"sirina":2,"roke":[{"k":18,"s":1}]}],
+[{"x":3.76655,"y":4.81524,"r":0.85,"reza":0,"sirina":3,"roke":[]},{"x":5.15353,"y":3.7481,"r":0.6,"reza":20,"sirina":3,"roke":[{"k":14,"s":1},{"k":5,"s":1}]},{"x":3.84798,"y":3.11719,"r":0.55,"reza":11,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":1.5,"y":3.2146,"r":1.5,"reza":10,"sirina":2,"roke":[{"k":0,"s":1},{"k":22,"s":1}]},{"x":1.78994,"y":2.57747,"r":0.5,"reza":2,"sirina":2,"roke":[{"k":20,"s":1}]},{"x":4.96611,"y":2.3607,"r":0.5,"reza":null,"sirina":3,"roke":[{"k":10,"s":1}]},{"x":2.72655,"y":5.96524,"os":0,"h":4,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[{"k":4,"s":-1,"d":0},{"k":-1,"s":1,"d":-0.03592}]},{"x":5.42875,"y":5.17174,"r":0.55,"reza":12,"sirina":2,"roke":[{"k":19,"s":1}]},{"x":6.27875,"y":5.95174,"os":3,"h":4,"w":0,"m":4,"oblika":"L","noga":0.8,"roke":[{"k":3,"s":-1,"d":0},{"k":-3,"s":-1,"d":0.42638}]},{"x":5.37875,"y":1.02289,"r":0.6,"reza":0,"sirina":3,"roke":[{"k":13,"s":1}]},{"x":5.37875,"y":6.62088,"r":0.6,"reza":6,"sirina":3,"roke":[{"k":18,"s":1}]},{"x":2.45721,"y":6.96524,"r":0.7,"reza":10,"sirina":2,"roke":[{"k":1,"s":1}]},{"x":3.37592,"y":1.79918,"r":0.55,"reza":0,"sirina":3,"roke":[{"k":5,"s":1}]},{"x":4.00803,"y":0.55,"r":0.55,"reza":19,"sirina":2,"roke":[{"k":8,"s":1}]},{"x":4.0275,"y":7.27213,"r":0.6,"reza":9,"sirina":3,"roke":[{"k":22,"s":1}]}],
+[{"x":1.8,"y":2.62762,"r":0.7,"reza":17,"sirina":3,"roke":[{"k":3,"s":1}]},{"x":3.28743,"y":2.4338,"r":0.5,"reza":19,"sirina":2,"roke":[{"k":2,"s":1}]},{"x":2.57569,"y":1.22822,"r":0.6,"reza":21,"sirina":2,"roke":[{"k":8,"s":1},{"k":4,"s":1}]},{"x":4.32394,"y":1.15,"r":0.85,"reza":23,"sirina":2,"roke":[{"k":9,"s":1},{"k":12,"s":1},{"k":18,"s":1},{"k":5,"s":1}]},{"x":2.93625,"y":3.89211,"r":0.7,"reza":14,"sirina":3,"roke":[{"k":19,"s":1}]},{"x":0.8,"y":3.92762,"os":3,"h":6,"w":0,"m":4,"oblika":"L","noga":-0.8,"roke":[{"k":5,"s":1,"d":0}]},{"x":3.81424,"y":5.34783,"r":0.7,"reza":null,"sirina":3,"roke":[{"k":16,"s":1},{"k":8,"s":1},{"k":12,"s":1}]},{"x":5.36394,"y":0,"os":0,"h":5,"w":0,"m":4,"oblika":"palica","roke":[]},{"x":4.80027,"y":3.09245,"r":0.85,"reza":10,"sirina":3,"roke":[]},{"x":3.042,"y":6.69176,"r":0.55,"reza":11,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":3.822,"y":7.54176,"os":0,"h":4,"w":0,"m":4,"oblika":"palica","roke":[]},{"x":2.26535,"y":5.28939,"r":0.55,"reza":9,"sirina":2,"roke":[{"k":20,"s":1}]},{"x":1.14229,"y":0.78621,"r":0.6,"reza":20,"sirina":2,"roke":[{"k":1,"s":1}]},{"x":5.83678,"y":1.80865,"r":0.5,"reza":null,"sirina":3,"roke":[{"k":14,"s":1},{"k":9,"s":1}]},{"x":5.89375,"y":4.76705,"r":0.85,"reza":21,"sirina":2,"roke":[{"k":16,"s":1},{"k":6,"s":1}]},{"x":5.80147,"y":6.51462,"r":0.6,"reza":5,"sirina":3,"roke":[]}]
 ]
 ; },
 './krizanka.js': (module, require) => {
@@ -1085,11 +1299,21 @@ module.exports = { preberi, NAJVEC_CRK };
 './obroci.js': (module, require) => {
 // Pravila nivoja OBROČI. Isto datoteko uporabljata soba in stran, da oba računata enako.
 //
-// Obroč ima režo in bunkice, vrti pa se po korakih (24 na krog). Dva obroča se križata v dveh prehodih.
+// Vrsti nivojev sta dve, obe na korake: 24 korakov je en krog.
+//
+// Z ROČICAMI (deli imajo polje roke): obroči in palice se ne križajo, drži jih ročica z objemko, ki seže do soseda.
+// - Del se zavrti ali premakne le, če nobena njegova objemka ne drži soseda. Žica soseda pa skozi objemko prosto drsi.
+// - Objemka spusti, ko pride do nje reža soseda ali ko palica zdrsne iz nje.
+// - Ročica ne gre mimo soseda, razen skozi njegovo režo.
+// - Del odpade, ko nikogar ne drži in nihče ne drži njega. Sklenjen obroč nima reže, zato odpade, ko popustijo vse njegove objemke.
+// - Palica, L in U drsijo naravnost: palica v obe smeri, L in U le tako, da se prosti konec umakne.
+//
+// PREPLETENI (starejši nivoji): dva obroča se križata v dveh prehodih, imata režo in bunkice.
 // - Bunkica ne more čez prehod, razen če je tam reža drugega obroča.
 // - Par je odprt, kadar je v katerem od njegovih prehodov reža enega ali drugega.
 // - Obroč odpade, ko so hkrati odprti vsi pari, ki ga držijo.
-// Odpadli obroč le sprosti pot, vsi obrati pa so povratni, zato se igralec ne more zapreti v položaj brez rešitve.
+//
+// V obeh odpadli del le sprosti pot, vsi premiki pa so povratni, zato se igralec ne more zapreti v položaj brez rešitve.
 'use strict';
 (() => {
 const KORAKOV = 24;
@@ -1126,7 +1350,7 @@ const tu = (st, p) => !st.proc[p.i] && !st.proc[p.j];
 const odprt = (obroci, st, p) => jeReza(obroci[p.i], st.kot[p.i], p.a) || jeReza(obroci[p.j], st.kot[p.j], p.b);
 
 // Prehod, v katerem bi obroč n pri zasuku kot zadel ob drugega, ali null.
-function ovira(obroci, st, n, kot) {
+function oviraP(obroci, st, n, kot) {
   for (const p of dobiPrehode(obroci)) {
     if (!tu(st, p) || (p.i !== n && p.j !== n)) continue;
     const [moj, drug, mk, dk] = p.i === n ? [obroci[n], p.j, p.a, p.b] : [obroci[n], p.i, p.b, p.a];
@@ -1137,7 +1361,7 @@ function ovira(obroci, st, n, kot) {
 }
 
 // Obroči, ki jih v tem trenutku ne drži noben drug, odpadejo. Vrne njihove številke.
-function odpadli(obroci, st) {
+function odpadliP(obroci, st) {
   const vsi = [];
   for (;;) {
     const P = dobiPrehode(obroci).filter(p => tu(st, p)), odprti = new Set(P.filter(p => odprt(obroci, st, p)).map(p => p.par));
@@ -1148,9 +1372,151 @@ function odpadli(obroci, st) {
   }
 }
 
+// ---------- nivoji z ročicami ----------
+const ROCICA = .3;       // razmik med žicama, ki ju povezuje ročica
+const KORAK_PALICE = .26;
+const zRoko = obroci => !!obroci[0].roke;
+const jePalica = o => o.h !== undefined; // { x, y, os, h, w, oblika, m }: dolžina 2h korakov, os 0 vodoravno, 1 navpično, 2 in 3 obrnjeno
+const OSI = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const smerPalice = o => { const [ux, uy] = OSI[o.os]; return { ux, uy, vx: -uy, vy: ux }; };
+// Novi položaj po enem koraku ali null, če je palica na koncu poti.
+function premik(o, kot, smer) {
+  if (!jePalica(o)) return mod(kot + smer);
+  const k = kot + smer;
+  return k < -o.m || k > (o.oblika === 'palica' ? o.m : 0) ? null : k;
+}
+const konecPoti = (obroci, st, n) => { const o = obroci[n], { ux, uy } = smerPalice(o), d = st.kot[n] * KORAK_PALICE; return { x: o.x + ux * d, y: o.y + uy * d }; };
+
+// Stiki: mesta, kjer ročica seže od enega dela do drugega. a in b sta koraka na delih i in j, sa in sb strani (1 zunaj, -1 znotraj, pri palici levo ali desno).
+function izracunajStike(obroci) {
+  const P = [], utezi = obroci.map(() => []), kotK = (x, y) => Math.atan2(y, x) * KORAKOV / (2 * Math.PI), blizu = (a, b) => Math.abs(a - b) < .004;
+  const dodaj = (i, j, A, B, x, y) => {
+    if (!jePalica(obroci[i])) utezi[i].push([Math.round(A.k), A.k]);
+    if (!jePalica(obroci[j])) utezi[j].push([Math.round(B.k), B.k]);
+    const cel = (o, k) => (jePalica(o) ? Math.round(k) : mod(Math.round(k)));
+    P.push({ i, j, a: cel(obroci[i], A.k), b: cel(obroci[j], B.k), sa: A.s, sb: B.s, x, y });
+  };
+  obroci.forEach((A, i) => obroci.forEach((B, j) => {
+    if (i === j || jePalica(A)) return;
+    const dx = B.x - A.x, dy = B.y - A.y;
+    if (jePalica(B)) {
+      const { ux, uy, vx, vy } = smerPalice(B), s = -Math.sign(dx * vx + dy * vy), lat = -(dx * vx + dy * vy), k = -(dx * ux + dy * uy) / KORAK_PALICE;
+      if (!blizu(Math.abs(lat), B.w / 2 + ROCICA + A.r) || Math.abs(k) > B.h + B.m + .5) return;
+      dodaj(i, j, { k: kotK(-s * vx, -s * vy), s: 1 }, { k, s }, A.x - s * vx * (A.r + ROCICA / 2), A.y - s * vy * (A.r + ROCICA / 2));
+      return;
+    }
+    const d = Math.hypot(dx, dy);
+    if (i < j && blizu(d, A.r + B.r + ROCICA)) dodaj(i, j, { k: kotK(dx, dy), s: 1 }, { k: kotK(-dx, -dy), s: 1 }, A.x + dx / d * (A.r + ROCICA / 2), A.y + dy / d * (A.r + ROCICA / 2));
+    if (A.r > B.r && d > .1 && blizu(d, A.r - B.r - ROCICA)) dodaj(i, j, { k: kotK(dx, dy), s: -1 }, { k: kotK(dx, dy), s: 1 }, A.x + dx / d * (A.r - ROCICA / 2), A.y + dy / d * (A.r - ROCICA / 2));
+  }));
+  // Ista koraka lahko prideta z različnih krogov (npr. -11 in 13), zato vse prestavimo na 0 do 24.
+  for (const u of utezi) { for (const p of u) { const d = mod(p[0]) - p[0]; p[0] += d; p[1] += d; } u.sort((a, b) => a[0] - b[0]); }
+  return { P, utezi, moji: obroci.map((_, n) => P.filter(p => p.i === n || p.j === n)) };
+}
+const stikiVseh = new WeakMap();
+function dobiStike(obroci) {
+  if (!stikiVseh.has(obroci)) stikiVseh.set(obroci, izracunajStike(obroci));
+  return stikiVseh.get(obroci);
+}
+// Koraki obroča so rahlo raztegnjeni, da je vsak stik natanko na koraku. Vrne kot v radianih.
+function kotNa(obroci, n, q) {
+  const u = dobiStike(obroci).utezi[n], r = 2 * Math.PI / KORAKOV;
+  if (!u.length) return q * r;
+  const krog = Math.floor((q - u[0][0]) / KORAKOV), x = q - krog * KORAKOV;
+  let k = u.length - 1; while (k > 0 && u[k][0] > x) k--;
+  const A = u[k], B = u[k + 1] ?? [u[0][0] + KORAKOV, u[0][1] + KORAKOV];
+  return r * (krog * KORAKOV + A[1] + (B[0] - A[0] ? (x - A[0]) * (B[1] - A[1]) / (B[0] - A[0]) : 0));
+}
+
+const polna = (o, kot, k) => { if (jePalica(o)) return Math.abs(k - kot) <= o.h; if (o.reza === null) return true; const d = mod(o.reza + kot - k); return d > o.sirina && d < KORAKOV - o.sirina; };
+const imaRoko = (o, kot, k, s) => o.roke.some(r => r.s === s && (jePalica(o) ? r.k + kot === k : mod(r.k + kot) === k));
+const stran = (p, n) => (p.i === n ? { k: p.a, s: p.sa, m: p.j, mk: p.b, ms: p.sb } : { k: p.b, s: p.sb, m: p.i, mk: p.a, ms: p.sa });
+// Objemka drži, kadar je na stiku ročica enega in žica drugega.
+function drzi(obroci, st, p) {
+  if (!tu(st, p)) return false;
+  const A = obroci[p.i], B = obroci[p.j], ka = st.kot[p.i], kb = st.kot[p.j];
+  return (imaRoko(A, ka, p.a, p.sa) && polna(B, kb, p.b)) || (imaRoko(B, kb, p.b, p.sb) && polna(A, ka, p.a));
+}
+function oviraR(obroci, st, n, kot) {
+  const moji = dobiStike(obroci).moji[n].filter(p => tu(st, p)), o = obroci[n];
+  for (const p of moji) { const t = stran(p, n); if (imaRoko(o, st.kot[n], t.k, t.s) && polna(obroci[t.m], st.kot[t.m], t.mk)) return p; }
+  for (const p of moji) { const t = stran(p, n), B = obroci[t.m], kb = st.kot[t.m]; if (imaRoko(o, kot, t.k, t.s) && (polna(B, kb, t.mk) || imaRoko(B, kb, t.mk, t.ms))) return p; }
+  return null;
+}
+function odpadliR(obroci, st) {
+  const vsi = [], { moji } = dobiStike(obroci);
+  for (;;) {
+    const prosti = obroci.map((_, n) => n).filter(n => !st.proc[n] && !moji[n].some(p => drzi(obroci, st, p)));
+    if (!prosti.length) return vsi;
+    for (const n of prosti) st.proc[n] = true;
+    vsi.push(...prosti);
+  }
+}
+// Najkrajša pot do prvega dela, ki odpade. Položaji, ki so za sosede enaki, so en razred.
+function doPrvegaR(obroci, st, najvec) {
+  const zivi = obroci.map((_, n) => n).filter(n => !st.proc[n]), kje = new Map(zivi.map((n, i) => [n, i]));
+  const { moji } = dobiStike(obroci), S = zivi.map(n => moji[n].filter(p => tu(st, p)).map(p => ({ p, ...stran(p, n) })));
+  // Za vsak del: razredi z žico (z) in ročico (r) na njegovih stikih.
+  const T = zivi.map((n, i) => {
+    const o = obroci[n], pal = jePalica(o), od = pal ? -o.m : 0, st_ = pal ? (o.oblika === 'palica' ? 2 * o.m + 1 : o.m + 1) : KORAKOV, R = [], razred = [];
+    const opis = k => ({ z: S[i].map(t => polna(o, k, t.k)), r: S[i].map(t => imaRoko(o, k, t.k, t.s)) }), M = [...Array(st_).keys()].map(q => opis(od + q)), enak = (a, b) => JSON.stringify(M[a]) === JSON.stringify(M[b]);
+    let prvi = 0;
+    if (!pal) { prvi = [...Array(st_).keys()].find(q => !enak(q, (q + st_ - 1) % st_)) ?? 0; }
+    for (let q = 0; q < st_; q++) {
+      const k = (prvi + q) % st_;
+      if (!q || !enak(k, k ? k - 1 : st_ - 1)) R.push({ polozaji: [], ...M[k], rok: M[k].r.some(Boolean) });
+      R.at(-1).polozaji.push(od + k); razred[od + k + 1000] = R.length - 1;
+    }
+    return { R, razred, pal };
+  });
+  S.forEach((ss, i) => ss.forEach(t => { t.ji = kje.get(t.m); t.jx = S[t.ji].findIndex(x => x.p === t.p); }));
+  const zac = zivi.map((n, i) => T[i].razred[st.kot[n] + 1000]), kljuc = c => String.fromCharCode(...c);
+  const vezan = (c, i) => S[i].some((t, x) => { const A = T[i].R[c[i]], B = T[t.ji].R[c[t.ji]]; return (A.r[x] && B.z[t.jx]) || (B.r[t.jx] && A.z[x]); });
+  const videno = new Map([[kljuc(zac), null]]);
+  const pot = c => {
+    const m = []; for (let k = kljuc(c), v; (v = videno.get(k)); k = v[0]) m.unshift(v);
+    const kot = [...st.kot];
+    return m.map(([, i, x, s]) => {
+      const n = zivi[i], pol = T[i].R[x].polozaji, zdaj = kot[n];
+      // Pri palici in kratkih razredih čim manj premika, pri vrtenju do sredine razreda, da je reža lepo na mestu.
+      const cilj = T[i].pal ? (s > 0 ? pol[0] : pol.at(-1)) : pol[pol.length >> 1];
+      let kor = T[i].pal ? cilj - zdaj : s * (mod((cilj - zdaj) * s) || KORAKOV);
+      kot[n] = cilj; return { obroc: n, korakov: kor };
+    });
+  };
+  let sloj = [zac];
+  while (sloj.length) {
+    const nov = [];
+    for (const c of sloj) for (let i = 0; i < T.length; i++) {
+      const { R, pal } = T[i], L = R.length, ss = S[i];
+      if (L < 2 || (R[c[i]].rok && ss.some((t, x) => R[c[i]].r[x] && T[t.ji].R[c[t.ji]].z[t.jx]))) continue;
+      const k0 = kljuc(c);
+      for (const s of [1, -1]) for (let d = 1; d < L; d++) {
+        let x = c[i] + s * d;
+        if (pal) { if (x < 0 || x >= L) break; } else x = ((x % L) + L) % L;
+        const r = R[x];
+        if (r.rok && ss.some((t, q) => { const B = r.r[q] && T[t.ji].R[c[t.ji]]; return B && (B.z[t.jx] || B.r[t.jx]); })) break;
+        const q = c.slice(); q[i] = x;
+        const k = kljuc(q);
+        if (videno.has(k)) continue;
+        videno.set(k, [k0, i, x, s]);
+        if (!vezan(q, i) || ss.some(t => !vezan(q, t.ji))) return Object.assign(pot(q), { stanj: videno.size });
+        if (videno.size > najvec) return null;
+        nov.push(q);
+      }
+    }
+    sloj = nov;
+  }
+  return null;
+}
+
+const ovira = (obroci, st, n, kot) => (zRoko(obroci) ? oviraR : oviraP)(obroci, st, n, kot);
+const odpadli = (obroci, st) => (zRoko(obroci) ? odpadliR : odpadliP)(obroci, st);
+const doPrvega = (obroci, st, najvec = NAJVEC_STANJ) => (zRoko(obroci) ? doPrvegaR(obroci, st, najvec) : doPrvegaP(obroci, st));
+
 // En korak obroča n v smer 1 ali -1. Vrne { ovira } ali { odpadli }.
 function korak(obroci, st, n, smer) {
-  const kot = mod(st.kot[n] + smer), o = ovira(obroci, st, n, kot);
+  const kot = premik(obroci[n], st.kot[n], smer), o = kot === null ? konecPoti(obroci, st, n) : ovira(obroci, st, n, kot);
   if (o) return { ovira: o };
   st.kot[n] = kot;
   return { odpadli: odpadli(obroci, st) };
@@ -1180,7 +1546,7 @@ function razredi(obroci, st, n, P) {
 }
 
 // Najkrajša pot do prvega obroča, ki odpade: [{ obroc, korakov }] ali null, če je ni.
-function doPrvega(obroci, st) {
+function doPrvegaP(obroci, st) {
   const P = dobiPrehode(obroci).filter(p => tu(st, p)), zivi = obroci.map((_, n) => n).filter(n => !st.proc[n]);
   const T = zivi.map(n => razredi(obroci, st, n, P)), N = zivi.length;
   const moji = zivi.map(n => P.reduce((m, p, x) => (p.i === n || p.j === n ? m | 1 << x : m), 0));
@@ -1234,12 +1600,12 @@ function doPrvega(obroci, st) {
 }
 
 // Cela rešitev iz danega stanja, obroč za obročem. Ker odpadli obroč pot le sprosti, je iskanje po delih zanesljivo.
-function resi(obroci, st0 = zacetek(obroci)) {
+function resi(obroci, st0 = zacetek(obroci), najvec = NAJVEC_STANJ) {
   const st = { kot: [...st0.kot], proc: [...st0.proc] }, poteze = [];
   let stanj = 0;
   odpadli(obroci, st);
   while (st.proc.includes(false)) {
-    const del = doPrvega(obroci, st);
+    const del = doPrvega(obroci, st, najvec);
     if (!del) return null;
     stanj = Math.max(stanj, del.stanj);
     for (const m of del) {
@@ -1256,7 +1622,7 @@ function resi(obroci, st0 = zacetek(obroci)) {
   return Object.assign(poteze, { stanj });
 }
 
-const OBROCI = { KORAKOV, dobiPrehode, zacetek, jeReza, ovira, odprt, odpadli, korak, doPrvega, resi };
+const OBROCI = { KORAKOV, KORAK_PALICE, ROCICA, dobiPrehode, dobiStike, zRoko, jePalica, smerPalice, premik, kotNa, polna, imaRoko, stran, drzi, zacetek, jeReza, ovira, odprt, odpadli, korak, doPrvega, resi };
 if (typeof module === 'object') module.exports = OBROCI; else window.OBROCI = OBROCI;
 })();
 
@@ -1270,8 +1636,10 @@ const K = require('./krizanka.js');
 const O = require('./obroci.js');
 const PODATKI = require('./nivoji.json');
 const KRIZANKE = require('./krizanke.json');
-// Obroč je [x, y, polmer, reža, bunkice], reža in bunkice v korakih po 15 stopinj.
-const OBROCI = require('./obroci.json').map(u => u.map(([x, y, r, reza, bunkice]) => ({ x, y, r, reza, bunkice })));
+// Prvih 60 nivojev so prepleteni obroči [x, y, polmer, reža, bunkice], naslednji so deli z ročicami (glej obroci.js).
+const OBROCI = require('./obroci.json').map(u => u.map(o => { if (!Array.isArray(o)) return o; const [x, y, r, reza, bunkice] = o; return { x, y, r, reza, bunkice }; }));
+// Nivoji z ročicami so prvi na vrsti, prepleteni obroči za njimi. Številke in ključi nivojev ostanejo isti.
+const PRVIH_OBROCEV = 60;
 // Velike križanke imajo po 41 besed, zato niso v seriji vseh skupin. Izberejo se posebej.
 const SKUPINE = [
   ...PODATKI.map(s => ({ naslov: s.naslov, ugank: s.uganke.length, vSeriji: true })),
@@ -1296,7 +1664,8 @@ const Z_BESEDAMI = [...BESEDNI, ...KRIZANKE.flatMap((s, i) => s.krizanke.map(k =
 // Obroči so zadnji iz istega razloga. Nove dodajaj na konec datoteke obroci.json.
 const NIVOJI = [...Z_BESEDAMI, ...OBROCI.map((obroci, i) => ({
   skupina: PODATKI.length + KRIZANKE.length, naslov: 'OBROČI', slika: 'obroci', obroci, resitev: [], zacetek: [], kljuc: `obroci ${i + 1}`,
-  namig: obroci.length < 5 ? `Loči vse ${obroci.length} obroče` : `Loči vseh ${obroci.length} obročev`,
+  red: i < PRVIH_OBROCEV ? i + 1000 : i,
+  namig: obroci.length < 5 ? `Loči vse ${obroci.length} obroče` : `Loči vseh ${obroci.length} ${obroci.some(O.jePalica) ? 'delov' : 'obročev'}`,
 }))];
 const DELEZ_PRAVILNIH = 0.27; // toliko jih je v povprečju v izvirni aplikaciji
 const CENE = { premakni: 3, zamenjaj: 6, kombo: 9, vrstica: 12 };
@@ -1602,7 +1971,7 @@ function zacniPlosco(soba, ig, zacetek) {
 const kljuc = n => I.NIVOJI[n].kljuc ?? I.NIVOJI[n].resitev.join('').replaceAll('#', '');
 function izberiUganke(soba) {
   const igrana = n => soba.odigrane[kljuc(n)] ?? 0;
-  const vrstni = (s, t) => (I.SKUPINE[s].poVrsti ? t : I.premesaj(t));
+  const vrstni = (s, t) => (I.SKUPINE[s].poVrsti ? t.sort((a, b) => I.NIVOJI[a].red - I.NIVOJI[b].red) : I.premesaj(t));
   const iz = s => vrstni(s, [...I.NIVOJI.keys()].filter(n => I.NIVOJI[n].skupina === s)).sort((a, b) => igrana(a) - igrana(b));
   return soba.skupina < 0 ? I.SKUPINE.flatMap((x, s) => (x.vSeriji ? [iz(s)[0]] : [])) : iz(soba.skupina).slice(0, NIVOJEV_V_IGRI);
 }
@@ -2987,23 +3356,25 @@ for (const [k, ime, cena] of POMOCI_O) {
     dejanje({ vrsta: 'pomoc', pomoc: k, obroc: oIzb ?? undefined }, o => {
       if (!o.namig || kljuc !== oKljuc || !oSt || oSt.proc[o.namig.obroc]) return;
       const { obroc: n, korakov } = o.namig;
-      oNamig = { n, smer: Math.sign(korakov), cilj: (((oSt.kot[n] + korakov) % 24) + 24) % 24, od: oSt.kot[n] }; oIzb = n; oZahtevaj();
+      oNamig = { n, smer: Math.sign(korakov), cilj: oCilj(n, korakov) }; oIzb = n; oZahtevaj();
     });
   };
   $('pomoci').append(g);
 }
 const O_BARVE = ['#ffc928', '#56b4ff', '#ff6b57', '#5fd39a', '#b58cff', '#ff9a3c', '#ff8fc4', '#e9f0fc'];
+const oPomoc = () => (OBROCI.zRoko(oObroci) ? 'Zavrti režo do objemke, da spusti. Del, ki sam koga drži, se ne premakne.' : 'Reža mora na križišče. Bunkica ne gre čez drug obroč.');
 const O_KORAK = Math.PI / 12, O_REZA = 26.5 * Math.PI / 180;
 let oKljuc = '', oObroci = null, oSt = null; // stanje, kot ga vidi igralec: { kot, proc }
 let oIzb = null, oNamig = null, oOvira = null; // izbrani obroč, pokazani obrat, trk { x, y, do }
 let oPoteg = null; // prst ali miška: { id, kandidati, n, x, y, smer, delez, neto }
 let oDelez = {}, oPadajo = [], oRisanje = 0, oPogled = null, oPredvajanje = null;
+const oCilj = (n, korakov) => (OBROCI.jePalica(oObroci[n]) ? oSt.kot[n] + korakov : (((oSt.kot[n] + korakov) % 24) + 24) % 24);
 const oIgram = () => s?.faza === 'igra' && s.jaz.cas === null && !!oSt && performance.now() >= zacetek;
 
-function pocistiObroce() { oKljuc = ''; oSt = null; oIzb = oNamig = oOvira = oPoteg = null; oDelez = {}; oPadajo = []; clearTimeout(oPredvajanje); oPredvajanje = null; oUstavi(); }
+function pocistiObroce() { oKljuc = ''; oSt = null; oIzb = oNamig = oOvira = oPoteg = null; oDelez = {}; oPadajo = []; clearTimeout(oPredvajanje); oPredvajanje = oObrat = null; oUstavi(); }
 function narisiObroce() {
   const kljuc = [s.koda, s.serija, s.nivo, s.namig].join();
-  if (kljuc !== oKljuc) { pocistiObroce(); oKljuc = kljuc; oObroci = s.obroci.obroci; }
+  if (kljuc !== oKljuc) { pocistiObroce(); oKljuc = kljuc; oObroci = s.obroci.obroci; $('obPomoc').textContent = oPomoc(); }
   const igram = s.faza === 'igra' && s.jaz.cas === null;
   if (!igram && oPoteg) { oPoteg = null; oUstavi(); }
   if (!oPredvajanje && (!oSt || (!cakajocih && !oPoteg?.neto))) {
@@ -3016,20 +3387,37 @@ function narisiObroce() {
   $('obLevo').hidden = $('obDesno').hidden = !igram;
   oZahtevaj();
 }
+// Dovolj počasi, da se da slediti: najprej puščica pokaže obrat, nato se obroč zavrti, sledi premor.
+const O_KORAK_MS = 200, O_NAPOVED_MS = 1000, O_PREMOR_MS = 700, O_PADEC_MS = 1500;
+let oObrat = null; // obrat, ki se predvaja: { n, smer, t }
 function predvajajResitev() {
   const poteze = OBROCI.resi(oObroci), kljuc = oKljuc;
   let i = 0, k = 0;
-  oSt = OBROCI.zacetek(oObroci); oIzb = oNamig = null; oPadajo = [];
-  const naprej = ms => { oPredvajanje = setTimeout(korak, ms); };
-  const korak = () => {
-    if (kljuc !== oKljuc || !s?.obroci || $('igra').hidden) { oPredvajanje = null; return; }
+  oSt = OBROCI.zacetek(oObroci); oIzb = oNamig = oObrat = null; oDelez = {}; oPadajo = [];
+  const cez = (f, ms) => { oPredvajanje = setTimeout(() => {
+    if (kljuc !== oKljuc || !s?.obroci || $('igra').hidden) { oPredvajanje = oObrat = null; return; }
+    f(); oZahtevaj();
+  }, ms); };
+  const napovej = () => {
     if (i >= poteze.length) { oPredvajanje = null; return predvajajPozneje(kljuc); }
-    const m = poteze[i]; oIzb = m.obroc;
-    oOdpadli(OBROCI.korak(oObroci, oSt, m.obroc, Math.sign(m.korakov)).odpadli ?? []);
-    oZahtevaj();
-    if (++k >= Math.abs(m.korakov)) { i++; k = 0; naprej(500); } else naprej(70);
+    const { obroc: n, korakov } = poteze[i], nizko = $('obroci').offsetHeight < 230;
+    oIzb = n; oNamig = { n, smer: Math.sign(korakov), cilj: oCilj(n, korakov) };
+    $('obPomoc').textContent = nizko ? `${i + 1}/${poteze.length}` : `Rešitev: obrat ${i + 1} od ${poteze.length}`;
+    k = 0; cez(korak, O_NAPOVED_MS);
   };
-  naprej(900);
+  const korak = () => {
+    const m = poteze[i], smer = Math.sign(m.korakov);
+    if (k === Math.abs(m.korakov)) {
+      // Obroč je na mestu, šele zdaj odpade.
+      oObrat = oNamig = null; delete oDelez[m.obroc];
+      const padli = OBROCI.odpadli(oObroci, oSt); oOdpadli(padli); i++;
+      return cez(napovej, padli.length ? O_PADEC_MS + 300 : O_PREMOR_MS);
+    }
+    oSt.kot[m.obroc] = OBROCI.premik(oObroci[m.obroc], oSt.kot[m.obroc], smer); k++;
+    oObrat = { n: m.obroc, smer, t: performance.now() }; oDelez[m.obroc] = -smer;
+    cez(korak, O_KORAK_MS);
+  };
+  cez(napovej, 900);
 }
 function predvajajPozneje(kljuc) { oPredvajanje = setTimeout(() => { oPredvajanje = null; if (kljuc === oKljuc && s?.obroci && !$('igra').hidden) predvajajResitev(); }, 1500); }
 
@@ -3038,14 +3426,23 @@ function oOdpadli(kateri) {
   const zdaj = performance.now(), { w, h } = oMere();
   for (const n of kateri) {
     const o = oObroci[n];
-    oPadajo.push({ n, kot: oSt.kot[n], t: zdaj, dx: Math.sign(o.x - w / 2 || 1) * (1 + Math.abs(o.x - w / 2)), dy: Math.sign(o.y - h / 2) });
+    oPadajo.push({ n, kot: oSt.kot[n], t: zdaj, dx: Math.sign(o.x - w / 2 || 1) * (1 + Math.abs(o.x - w / 2)), dy: Math.sign(o.y - h / 2), drzi: [] });
     if (oIzb === n) oIzb = null;
   }
   oNamig = null;
   if (!oPredvajanje) zaigraj('beep');
   oZahtevaj();
 }
-function oMere() { return { w: Math.max(...oObroci.map(o => o.x + o.r)), h: Math.max(...oObroci.map(o => o.y + o.r)) }; }
+// Meje dela pred prvim premikom: [x0, x1, y0, y1].
+function oObseg(o) {
+  if (!OBROCI.jePalica(o)) return [o.x - o.r, o.x + o.r, o.y - o.r, o.y + o.r];
+  const d = o.h * OBROCI.KORAK_PALICE, [a, b] = o.os % 2 ? [o.w / 2, d] : [d, o.w / 2];
+  const m = [o.x - a, o.x + a, o.y - b, o.y + b];
+  if (!o.noga) return m;
+  const { ux, uy, vx, vy } = OBROCI.smerPalice(o), x = o.x - ux * d + vx * o.noga, y = o.y - uy * d + vy * o.noga;
+  return [Math.min(m[0], x), Math.max(m[1], x), Math.min(m[2], y), Math.max(m[3], y)];
+}
+function oMere() { const m = oObroci.map(oObseg); return { w: Math.max(...m.map(q => q[1])), h: Math.max(...m.map(q => q[3])) }; }
 
 // ---- vrtenje ----
 function oZavrti(n, smer) {
@@ -3065,11 +3462,29 @@ function oLega(e) {
   const r = $('obPlatno').getBoundingClientRect(), p = oPogled, x = (e.clientX - r.left - p.x) / p.m, y = (e.clientY - r.top - p.y) / p.m;
   return p.zasuk ? { x: y, y: p.h - x } : { x, y };
 }
-const oKotOd = (n, t) => Math.atan2(t.y - oObroci[n].y, t.x - oObroci[n].x);
+// Kje je prst glede na del: pri obroču kot, pri palici pot vzdolž nje. Oboje v korakih.
+function oMesto(n, t) {
+  const o = oObroci[n];
+  if (!OBROCI.jePalica(o)) return Math.atan2(t.y - o.y, t.x - o.x) / O_KORAK;
+  const { ux, uy } = OBROCI.smerPalice(o);
+  return ((t.x - o.x) * ux + (t.y - o.y) * uy) / OBROCI.KORAK_PALICE;
+}
+function oOddaljenost(n, t) {
+  const o = oObroci[n];
+  if (!OBROCI.jePalica(o)) return Math.abs(Math.hypot(t.x - o.x, t.y - o.y) - o.r);
+  const { ux, uy, vx, vy } = OBROCI.smerPalice(o), k = Math.abs(oMesto(n, t) - oSt.kot[n]) - o.h, l = Math.abs((t.x - o.x) * vx + (t.y - o.y) * vy);
+  return Math.hypot(Math.max(0, k) * OBROCI.KORAK_PALICE, Math.max(0, l - o.w / 2));
+}
+// Smer, v katero gre žica pod prstom.
+function oSmer(n, t) {
+  const o = oObroci[n];
+  if (OBROCI.jePalica(o)) { const { ux, uy } = OBROCI.smerPalice(o); return [ux, uy]; }
+  const a = Math.atan2(t.y - o.y, t.x - o.x); return [-Math.sin(a), Math.cos(a)];
+}
 $('obPlatno').onpointerdown = e => {
   if (e.button || oPoteg || !oPogled || !oIgram()) return;
   const t = oLega(e);
-  const kandidati = oObroci.map((o, n) => ({ n, d: Math.abs(Math.hypot(t.x - o.x, t.y - o.y) - o.r) })).filter(k => !oSt.proc[k.n] && k.d < Math.max(.4, 30 / oPogled.m)).sort((a, b) => a.d - b.d);
+  const kandidati = oObroci.map((_, n) => ({ n, d: oOddaljenost(n, t) })).filter(k => !oSt.proc[k.n] && k.d < Math.max(.3, 26 / oPogled.m)).sort((a, b) => a.d - b.d);
   if (!kandidati.length) { oIzb = null; return oZahtevaj(); }
   oPoteg = { id: e.pointerId, kandidati, n: null, x: t.x, y: t.y, kot: 0, delez: 0, neto: 0 };
   try { $('obPlatno').setPointerCapture(e.pointerId); } catch {}
@@ -3083,17 +3498,17 @@ $('obPlatno').onpointermove = e => {
     const dx = t.x - p.x, dy = t.y - p.y, l = Math.hypot(dx, dy);
     if (l * oPogled.m < 7) return;
     // Kjer se obroča križata, odloči smer potega: zavrti se tisti, ob katerem prst drsi.
-    const ob = k => { const a = oKotOd(k.n, p); return k.d + .5 * (1 - Math.abs(-Math.sin(a) * dx + Math.cos(a) * dy) / l); };
+    const ob = k => { const [sx, sy] = oSmer(k.n, p); return k.d + (OBROCI.zRoko(oObroci) ? .15 : .5) * (1 - Math.abs(sx * dx + sy * dy) / l); };
     p.n = p.kandidati.sort((a, b) => ob(a) - ob(b))[0].n;
-    p.kot = oKotOd(p.n, p); oIzb = p.n; zaigraj('beep');
+    p.kot = oMesto(p.n, p); oIzb = p.n; zaigraj('beep');
   }
   if (oSt.proc[p.n]) return;
-  const kot = oKotOd(p.n, t);
-  let d = kot - p.kot; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
-  p.kot = kot; p.delez += d / O_KORAK;
+  const kot = oMesto(p.n, t);
+  let d = kot - p.kot; if (!OBROCI.jePalica(oObroci[p.n])) d -= 24 * Math.round(d / 24);
+  p.kot = kot; p.delez += d;
   while (Math.abs(p.delez) > .55) {
     const smer = Math.sign(p.delez), r = oZavrti(p.n, smer);
-    if (r.ovira) { p.delez = smer * .3; break; }
+    if (r.ovira) { p.delez = smer * .25; break; }
     p.delez -= smer; p.neto += smer;
     if (r.odpadli.length) oPoslji(p);
     if (oSt.proc[p.n]) { p.delez = 0; break; }
@@ -3141,13 +3556,45 @@ $('obPlatno').onkeydown = e => {
   if (!k && !v) return;
   e.preventDefault();
   if (v || oIzb === null) oIzb = zivi[(zivi.indexOf(oIzb) + (v ?? 1) + zivi.length) % zivi.length];
-  else if (!OBROCI.ovira(oObroci, oSt, oIzb, (oSt.kot[oIzb] + k + 24) % 24)) { const p = { n: oIzb, neto: k }; oZavrti(oIzb, k); oPoslji(p); } else oZavrti(oIzb, k);
+  else { const p = { n: oIzb, neto: k }; if (!oZavrti(oIzb, k).ovira) oPoslji(p); }
   oZahtevaj();
 };
 
 // ---- risanje ----
 function oZahtevaj() { oRisanje ||= requestAnimationFrame(oNarisi); }
-function oObroc(c, n, kot, izbran) {
+// Del z ročicami: žica, na njej ročice, na koncu ročice objemka okoli sosedove žice. Prosta ročica je krajša in odprta.
+function oDel(c, n, kot, izbran, drzi, plast) {
+  const o = oObroci[n], pal = OBROCI.jePalica(o), rob = izbran ? '#fff' : '#071c3f', barva = O_BARVE[(n * 3 + (n >> 3)) % O_BARVE.length], P = [];
+  c.lineCap = c.lineJoin = 'round';
+  if (pal) {
+    const { ux, uy, vx, vy } = OBROCI.smerPalice(o), K = OBROCI.KORAK_PALICE, t = (k, l) => [o.x + ux * (k + kot) * K + vx * l, o.y + uy * (k + kot) * K + vy * l];
+    P.push(...(o.oblika === 'U' ? [t(o.h, -o.w / 2), t(-o.h, -o.w / 2), t(-o.h, o.w / 2), t(o.h, o.w / 2)] : [...(o.oblika === 'L' ? [t(-o.h, o.noga)] : []), t(-o.h, 0), t(o.h, 0)]));
+  }
+  const zica = () => {
+    c.beginPath();
+    if (pal) P.forEach(p => c.lineTo(...p));
+    else if (o.reza === null) c.arc(o.x, o.y, o.r, 0, 2 * Math.PI);
+    else { const s = o.sirina + .6; c.arc(o.x, o.y, o.r, OBROCI.kotNa(oObroci, n, o.reza + kot + s), OBROCI.kotNa(oObroci, n, o.reza + kot + 24 - s)); }
+  };
+  if (plast === 0) { zica(); c.lineWidth = .15; c.strokeStyle = rob; c.stroke(); zica(); c.lineWidth = .1; c.strokeStyle = barva; c.stroke(); }
+  for (const [q, r] of o.roke.entries()) {
+    let x, y, nx, ny;
+    if (pal) { const { ux, uy, vx, vy } = OBROCI.smerPalice(o), k = (r.k + (r.d ?? 0) + kot) * OBROCI.KORAK_PALICE; nx = vx * r.s; ny = vy * r.s; x = o.x + ux * k + nx * o.w / 2; y = o.y + uy * k + ny * o.w / 2; }
+    else { const a = OBROCI.kotNa(oObroci, n, r.k + kot); nx = Math.cos(a) * r.s; ny = Math.sin(a) * r.s; x = o.x + Math.cos(a) * o.r; y = o.y + Math.sin(a) * o.r; }
+    const trdno = drzi.includes(q), l = OBROCI.ROCICA * (trdno ? 1 : .72), X = d => [x + nx * d, y + ny * d], T = (d, e) => [x + nx * d - ny * e, y + ny * d + nx * e];
+    const crta = (tt, sir, b) => { c.beginPath(); tt.forEach(p => c.lineTo(...p)); c.lineWidth = sir; c.strokeStyle = b; c.stroke(); };
+    if (trdno ? plast === 1 : plast === 0) {
+      const oblika = trdno ? [[T(l, -.075), T(l, .075)], .2, .145] : [[T(l + .03, -.09), T(l - .05, -.06), T(l - .05, .06), T(l + .03, .09)], .1, .055];
+      c.lineCap = 'butt'; crta([X(.03), X(l - .06)], .13, rob); c.lineCap = trdno ? 'butt' : 'round';
+      const [tt, sir, not] = oblika, sirse = trdno ? [T(l, -.1), T(l, .1)] : tt;
+      crta(sirse, sir, rob); crta(tt, not, barva);
+      c.lineCap = 'butt'; crta([X(0), X(l - .05)], .08, barva); c.lineCap = 'round';
+      if (trdno) crta([T(l, -.03), T(l, .03)], .035, '#071c3f');
+    }
+  }
+}
+function oObroc(c, n, kot, izbran, drzi, plast) {
+  if (OBROCI.zRoko(oObroci)) { if (plast === undefined) { oDel(c, n, kot, izbran, drzi ?? [], 0); return; } return oDel(c, n, kot, izbran, drzi, plast); }
   const o = oObroci[n], R = O_KORAK * (o.reza + kot);
   c.lineCap = 'round';
   const lok = (sir, barva) => { c.beginPath(); c.arc(o.x, o.y, o.r, R + O_REZA * (o.r < .9 ? 1.06 : 1), R - O_REZA * (o.r < .9 ? 1.06 : 1) + 2 * Math.PI); c.lineWidth = sir; c.strokeStyle = barva; c.stroke(); };
@@ -3165,24 +3612,54 @@ function oNarisi(zdaj) {
   if (zasuk) c.transform(0, 1, -1, 0, h, 0);
   let se = false;
   // Po spustu se obroč mehko poravna na korak.
-  for (const n in oDelez) if (oPoteg?.n !== +n) { oDelez[n] *= .72; if (Math.abs(oDelez[n]) < .02) delete oDelez[n]; else se = true; }
+  if (oObrat) { const d = Math.max(0, 1 - (zdaj - oObrat.t) / O_KORAK_MS); oDelez[oObrat.n] = -oObrat.smer * d; if (d) se = true; }
+  for (const n in oDelez) if (oObrat?.n !== +n && oPoteg?.n !== +n) { oDelez[n] *= .72; if (Math.abs(oDelez[n]) < .02) delete oDelez[n]; else se = true; }
   const kot = n => oSt.kot[n] + (oDelez[n] ?? 0), krog = (px, py, r, barva) => { c.beginPath(); c.arc(px, py, r, 0, 7); c.fillStyle = barva; c.fill(); };
-  const P = OBROCI.dobiPrehode(oObroci).filter(p => !oSt.proc[p.i] && !oSt.proc[p.j]);
+  const zRoko = OBROCI.zRoko(oObroci), P = (zRoko ? OBROCI.dobiStike : OBROCI.dobiPrehode)(oObroci);
+  if (zRoko) return oNarisiZRoko(c, zdaj, P.P, kot, krog, se);
+  oNarisiPreplet(c, zdaj, P.filter(p => !oSt.proc[p.i] && !oSt.proc[p.j]), kot, krog, se);
+}
+function oNarisiZRoko(c, zdaj, P, kot, krog, se) {
+  // Zeleno: ročica je že v sosedovi reži in ne drži več.
+  const drzi = oObroci.map(() => []);
+  for (const p of P) {
+    if (oSt.proc[p.i] || oSt.proc[p.j]) continue;
+    for (const n of [p.i, p.j]) {
+      const t = OBROCI.stran(p, n), o = oObroci[n], q = o.roke.findIndex(r => r.s === t.s && (OBROCI.jePalica(o) ? r.k + oSt.kot[n] === t.k : (r.k + oSt.kot[n]) % 24 === t.k));
+      if (q < 0) continue;
+      if (OBROCI.polna(oObroci[t.m], oSt.kot[t.m], t.mk)) drzi[n].push(q); else krog(p.x, p.y, .24, 'rgba(95,230,130,.45)');
+    }
+  }
+  if (oOvira) { if (zdaj < oOvira.do) se = true; else oOvira = null; }
+  if (oOvira) krog(oOvira.x, oOvira.y, .3, 'rgba(255,70,60,.8)');
+  for (const plast of [0, 1]) oObroci.forEach((_, n) => { if (!oSt.proc[n]) oDel(c, n, kot(n), n === oIzb, drzi[n], plast); });
+  oNarisiVrh(c, zdaj, kot, se);
+}
+function oNarisiPreplet(c, zdaj, P, kot, krog, se) {
   for (const p of P) if (OBROCI.odprt(oObroci, oSt, p)) krog(p.x, p.y, .27, 'rgba(95,230,130,.42)');
   if (oOvira) { if (zdaj < oOvira.do) { krog(oOvira.x, oOvira.y, .3, 'rgba(255,70,60,.75)'); se = true; } else oOvira = null; }
   oObroci.forEach((_, n) => { if (!oSt.proc[n]) oObroc(c, n, kot(n), n === oIzb); });
   // Spodnji obroč je v enem od prehodov zgoraj, zato sta obroča prepletena.
   for (const p of P) if (p.zgoraj === Math.min(p.i, p.j)) { c.save(); c.beginPath(); c.arc(p.x, p.y, .15, 0, 7); c.clip(); oObroc(c, p.zgoraj, kot(p.zgoraj), p.zgoraj === oIzb); c.restore(); }
-  if (oNamig && !oSt.proc[oNamig.n]) {
+  oNarisiVrh(c, zdaj, kot, se);
+}
+function oNarisiVrh(c, zdaj, kot, se) {
+  if (oNamig && !oSt.proc[oNamig.n] && OBROCI.jePalica(oObroci[oNamig.n])) {
+    // Pri palici puščica kaže smer drsenja.
+    const o = oObroci[oNamig.n], { ux, uy, vx, vy } = OBROCI.smerPalice(o), K = OBROCI.KORAK_PALICE, s = oNamig.smer, l = .24;
+    const od = kot(oNamig.n), do_ = Math.abs(oNamig.cilj - od) < 2 ? od + 2 * s : oNamig.cilj, t = (k, e) => [o.x + ux * k * K + vx * e, o.y + uy * k * K + vy * e];
+    c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = .05; c.setLineDash([.09, .1]); c.beginPath(); c.moveTo(...t(od, l)); c.lineTo(...t(do_, l)); c.stroke(); c.setLineDash([]);
+    c.beginPath(); for (const [k, e] of [[do_ + .8 * s, 0], [do_ - .3 * s, .12], [do_ - .3 * s, -.12]]) c.lineTo(...t(k, l + e)); c.fill();
+  } else if (oNamig && !oSt.proc[oNamig.n]) {
     // Črtkana sled kaže, do kod naj se zavrti reža.
-    const o = oObroci[oNamig.n], a = O_KORAK * (o.reza + kot(oNamig.n)), b = O_KORAK * (o.reza + oNamig.cilj), r = o.r * .74;
-    let d = (b - a) * oNamig.smer; while (d <= 0) d += 2 * Math.PI; while (d > 2 * Math.PI) d -= 2 * Math.PI;
+    const o = oObroci[oNamig.n], z = o.reza ?? 0, kn = q => (OBROCI.zRoko(oObroci) ? OBROCI.kotNa(oObroci, oNamig.n, q) : O_KORAK * q), a = kn(z + kot(oNamig.n)), b = kn(z + oNamig.cilj), r = Math.max(o.r * .74 - .03, .3);
+    let d = (b - a) * oNamig.smer; while (d <= .01) d += 2 * Math.PI; while (d > 2 * Math.PI) d -= 2 * Math.PI;
     const k = a + oNamig.smer * d, px = o.x + r * Math.cos(k), py = o.y + r * Math.sin(k), t = k + oNamig.smer * Math.PI / 2;
     c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = .045; c.setLineDash([.09, .1]);
     c.beginPath(); c.arc(o.x, o.y, r, a, k, oNamig.smer < 0); c.stroke(); c.setLineDash([]);
     c.beginPath(); for (const [q, l] of [[0, .16], [2.4, .13], [-2.4, .13]]) c.lineTo(px + l * Math.cos(t + q), py + l * Math.sin(t + q)); c.fill();
   }
-  const traja = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 750;
+  const traja = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : oPredvajanje ? O_PADEC_MS : 750;
   oPadajo = oPadajo.filter(p => zdaj - p.t < traja);
   for (const p of oPadajo) {
     const t = Math.max(0, zdaj - p.t) / traja; se = true;
@@ -3197,15 +3674,16 @@ function prilagodiObroce(vidno) {
   const rez = parseFloat(getComputedStyle($('igra')).rowGap), spodaj = parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom);
   const brez = vidno - d.getBoundingClientRect().top - scrollY - spodaj - ($('pomoci').offsetHeight || $('kRezultatom').offsetHeight) - rez;
   const klepet = $('klepetIgra').offsetHeight ? $('klepetIgra').offsetHeight - ($('starejsa').hidden ? 0 : $('starejsa').offsetHeight) + rez : 0, igralci = $('tekma').offsetHeight + rez;
-  const sirina = d.clientWidth, lezece = sirina > vidno, dovolj = lezece ? 230 : Math.min(420, sirina * 1.1);
+  const sirina = d.clientWidth, lezece = sirina > vidno, velik = oObroci?.length > 9, dovolj = lezece ? (velik ? 330 : 230) : velik ? sirina * 1.35 : Math.min(420, sirina * 1.1);
   // Klepet in igralci gredo pod rob, če bi bili sicer obroči premajhni za prst.
   const visina = Math.round(Math.min(640, Math.max(lezece ? 120 : 260, [brez - klepet - igralci, brez - klepet].find(x => x >= dovolj) ?? brez)));
   d.style.height = visina + 'px';
   if (!oObroci || !sirina) return;
-  const { w, h } = oMere(), rob = .17, gumba = visina < 230 ? 84 : 0, visje = gumba || s.faza !== 'igra' || s.jaz.cas !== null ? 0 : 46;
+  const reseno = s.jaz.cas !== null && !s.jaz.zResitvijo, { w, h } = oMere(), rob = .17, gumba = visina < 230 ? 84 : 0, visje = gumba || reseno ? 0 : 46;
   const mera = (a, b) => Math.min((sirina - gumba - 8) / (a + 2 * rob), (visina - visje - 4) / (b + 2 * rob), 120);
   const zasuk = mera(h, w) > mera(w, h) * 1.02, [a, b] = zasuk ? [h, w] : [w, h], m = mera(a, b);
-  $('obPomoc').hidden = !visje;
+  $('obPomoc').hidden = reseno || (gumba && s.faza === 'igra' && s.jaz.cas === null);
+  $('obPomoc').classList.toggle('nizko', !!gumba);
   oPogled = { m, x: (sirina - a * m) / 2, y: (visina - visje - b * m) / 2, w, h, zasuk, sirina, visina };
   oZahtevaj();
 }
