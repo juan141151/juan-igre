@@ -211,7 +211,6 @@ li small,.opomba{color:var(--bleda);font-size:15px}
     <p><b>Križanka.</b> Tapni besedo v križanki, da se pokaže vprašanje. Nato črke odgovora poveži v pravem vrstnem redu, s potegom ali s tapkanjem, in beseda odleti v križanko. Med črkami jih je nekaj odveč. Napačna črka pribije 25 sekund in besedo začneš znova, samo iskanje prve črke ne stane nič. Puščici ob vprašanju izbereta prejšnjo ali naslednjo besedo, gumba v kotih črke razporedita drugače ali premešata.</p>
     <p><b>Pomoč pri križanki.</b> Odkrij črko stane 3 ZT, Reši besedo 9 ZT ali pa 25 sekund. V seriji vseh skupin je križanka 13. nivo.</p>
     <p><b>Obroči.</b> To je 14., zadnji nivo serije. Ločiti morate vse dele. Obroč zavrtiš s prstom ali miško, palice (ravna, L in U) povlečeš vzdolž. Dele držijo ročice z objemkami. Objemka spusti, ko do nje pride reža sosednjega obroča ali ko palica zdrsne iz nje. Kdor s svojo objemko še koga drži, se ne premakne, žica v tuji objemki pa prosto drsi. Prosta ročica ne gre mimo soseda, razen skozi njegovo režo. Del odpade, ko nikogar ne drži in nihče ne drži njega. Obroč brez reže se torej loči, ko popustijo vse njegove objemke. Rdeč krog pokaže, kaj te ustavlja. Zatakniti se ne moreš, vsak premik gre tudi nazaj.</p>
-    <p><b>Prepleteni obroči.</b> Ko zmanjka novih nivojev z objemkami, pridejo na vrsto še ti. Obroča se ločita, ko je na križišču reža enega od njiju. Bunkica ne gre čez drug obroč, razen skozi njegovo režo.</p>
     <p><b>Pomoč pri obročih.</b> Pokaži obrat stane 3 ZT in pokaže, kateri obroč zavrteti in do kod. Loči obroč odstrani izbrani obroč za 9 ZT ali pa za pribitek 60 sekund. Šteje samo čas, število obratov ne.</p>
     <p><b>REŠITEV.</b> Če ne gre, tapni gumb dvakrat. Pokaže se rešitev, nivo je zate končan, k času pa se prišteje 300 sekund. Ostali igrajo naprej.</p>
     <p><b>Vsak večer naprej.</b> Soba, koda in povezava ostanejo iste. Vodja zapre sobo z gumbom Končaj za danes, naslednjič pa jo odpre z gumbom Nadaljuj v istem brskalniku. Uganke, ki ste jih že igrali, pridejo spet na vrsto šele, ko v skupini zmanjka novih.</p>
@@ -258,9 +257,9 @@ li small,.opomba{color:var(--bleda);font-size:15px}
     <div id="kCrke"><svg aria-hidden="true"><polyline/></svg><div id="kKroglice"></div><p id="kNapotek"></p><button type="button" id="kOblika" aria-label="Razporedi drugače" title="Razporedi drugače">⬡</button><button type="button" id="kMesaj" aria-label="Premešaj" title="Premešaj">↻</button></div>
   </div>
   <div id="obroci" hidden>
-    <canvas id="obPlatno" tabindex="0" role="application" aria-label="Prepleteni obroči. Puščici gor in dol izbereta obroč, levo in desno ga zavrtita."></canvas>
+    <canvas id="obPlatno" tabindex="0" role="application" aria-label="Obroči in palice z objemkami. Puščici gor in dol izbereta del, levo in desno ga premakneta."></canvas>
     <p id="obNapotek" hidden>Vsi obroči so ločeni!</p>
-    <p id="obPomoc"></p>
+    <p id="obPomoc">Zavrti režo do objemke, da spusti. Del, ki sam koga drži, se ne premakne.</p>
     <button type="button" id="obLevo" aria-label="Zavrti v levo" title="Zavrti v levo">↺</button><button type="button" id="obDesno" aria-label="Zavrti v desno" title="Zavrti v desno">↻</button>
   </div>
   <div id="pomoci"></div>
@@ -291,83 +290,23 @@ li small,.opomba{color:var(--bleda);font-size:15px}
 <script>
 // Pravila nivoja OBROČI. Isto datoteko uporabljata soba in stran, da oba računata enako.
 //
-// Vrsti nivojev sta dve, obe na korake: 24 korakov je en krog.
-//
-// Z ROČICAMI (deli imajo polje roke): obroči in palice se ne križajo, drži jih ročica z objemko, ki seže do soseda.
+// Obroči in palice se ne križajo, drži jih ročica z objemko, ki seže do soseda. Vse se premika po korakih, 24 je en krog.
 // - Del se zavrti ali premakne le, če nobena njegova objemka ne drži soseda. Žica soseda pa skozi objemko prosto drsi.
 // - Objemka spusti, ko pride do nje reža soseda ali ko palica zdrsne iz nje.
 // - Ročica ne gre mimo soseda, razen skozi njegovo režo.
 // - Del odpade, ko nikogar ne drži in nihče ne drži njega. Sklenjen obroč nima reže, zato odpade, ko popustijo vse njegove objemke.
 // - Palica, L in U drsijo naravnost: palica v obe smeri, L in U le tako, da se prosti konec umakne.
-//
-// PREPLETENI (starejši nivoji): dva obroča se križata v dveh prehodih, imata režo in bunkice.
-// - Bunkica ne more čez prehod, razen če je tam reža drugega obroča.
-// - Par je odprt, kadar je v katerem od njegovih prehodov reža enega ali drugega.
-// - Obroč odpade, ko so hkrati odprti vsi pari, ki ga držijo.
-//
-// V obeh odpadli del le sprosti pot, vsi premiki pa so povratni, zato se igralec ne more zapreti v položaj brez rešitve.
+// Odpadli del le sprosti pot, vsi premiki pa so povratni, zato se igralec ne more zapreti v položaj brez rešitve.
 'use strict';
 (() => {
 const KORAKOV = 24;
-const SIRINA_REZE = 1; // Reža pokrije prehod tudi, če je korak levo ali desno od njega.
 const NAJVEC_STANJ = 400000;
 const mod = n => ((n % KORAKOV) + KORAKOV) % KORAKOV;
 
-// Prehodi med obroči: a je korak na obroču i, b na obroču j. Pri prvem prehodu para je zgoraj i, pri drugem j.
-function prehodi(obroci) {
-  const p = [], korak = 2 * Math.PI / KORAKOV;
-  obroci.forEach((A, i) => obroci.forEach((B, j) => {
-    if (j <= i) return;
-    const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
-    if (d >= A.r + B.r) return;
-    const smer = Math.atan2(dy, dx), al = Math.acos((d * d + A.r * A.r - B.r * B.r) / (2 * d * A.r)), be = Math.acos((d * d + B.r * B.r - A.r * A.r) / (2 * d * B.r));
-    for (const z of [1, -1]) p.push({
-      i, j, par: i * 100 + j, zgoraj: z > 0 ? i : j,
-      a: mod(Math.round((smer + z * al) / korak)), b: mod(Math.round((smer + Math.PI - z * be) / korak)),
-      x: A.x + A.r * Math.cos(smer + z * al), y: A.y + A.r * Math.sin(smer + z * al),
-    });
-  }));
-  return p;
-}
-const zaprto = new WeakMap(); // obroci -> prehodi, da se ne računajo ob vsakem koraku
-function dobiPrehode(obroci) {
-  if (!zaprto.has(obroci)) zaprto.set(obroci, prehodi(obroci));
-  return zaprto.get(obroci);
-}
-
-const jeReza = (o, kot, k) => { const d = mod(o.reza + kot - k); return d <= SIRINA_REZE || d >= KORAKOV - SIRINA_REZE; };
-const jeBunkica = (o, kot, k) => o.bunkice.some(b => mod(b + kot) === k);
 const zacetek = obroci => ({ kot: obroci.map(() => 0), proc: obroci.map(() => false) });
 const tu = (st, p) => !st.proc[p.i] && !st.proc[p.j];
-const odprt = (obroci, st, p) => jeReza(obroci[p.i], st.kot[p.i], p.a) || jeReza(obroci[p.j], st.kot[p.j], p.b);
-
-// Prehod, v katerem bi obroč n pri zasuku kot zadel ob drugega, ali null.
-function oviraP(obroci, st, n, kot) {
-  for (const p of dobiPrehode(obroci)) {
-    if (!tu(st, p) || (p.i !== n && p.j !== n)) continue;
-    const [moj, drug, mk, dk] = p.i === n ? [obroci[n], p.j, p.a, p.b] : [obroci[n], p.i, p.b, p.a];
-    if ((jeBunkica(moj, kot, mk) && !jeReza(obroci[drug], st.kot[drug], dk))
-      || (jeBunkica(obroci[drug], st.kot[drug], dk) && !jeReza(moj, kot, mk))) return p;
-  }
-  return null;
-}
-
-// Obroči, ki jih v tem trenutku ne drži noben drug, odpadejo. Vrne njihove številke.
-function odpadliP(obroci, st) {
-  const vsi = [];
-  for (;;) {
-    const P = dobiPrehode(obroci).filter(p => tu(st, p)), odprti = new Set(P.filter(p => odprt(obroci, st, p)).map(p => p.par));
-    const prosti = obroci.map((_, n) => n).filter(n => !st.proc[n] && P.every(p => (p.i !== n && p.j !== n) || odprti.has(p.par)));
-    if (!prosti.length) return vsi;
-    for (const n of prosti) st.proc[n] = true;
-    vsi.push(...prosti);
-  }
-}
-
-// ---------- nivoji z ročicami ----------
 const ROCICA = .3;       // razmik med žicama, ki ju povezuje ročica
 const KORAK_PALICE = .26;
-const zRoko = obroci => !!obroci[0].roke;
 const jePalica = o => o.h !== undefined; // { x, y, os, h, w, oblika, m }: dolžina 2h korakov, os 0 vodoravno, 1 navpično, 2 in 3 obrnjeno
 const OSI = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const smerPalice = o => { const [ux, uy] = OSI[o.os]; return { ux, uy, vx: -uy, vy: ux }; };
@@ -429,13 +368,13 @@ function drzi(obroci, st, p) {
   const A = obroci[p.i], B = obroci[p.j], ka = st.kot[p.i], kb = st.kot[p.j];
   return (imaRoko(A, ka, p.a, p.sa) && polna(B, kb, p.b)) || (imaRoko(B, kb, p.b, p.sb) && polna(A, ka, p.a));
 }
-function oviraR(obroci, st, n, kot) {
+function ovira(obroci, st, n, kot) {
   const moji = dobiStike(obroci).moji[n].filter(p => tu(st, p)), o = obroci[n];
   for (const p of moji) { const t = stran(p, n); if (imaRoko(o, st.kot[n], t.k, t.s) && polna(obroci[t.m], st.kot[t.m], t.mk)) return p; }
   for (const p of moji) { const t = stran(p, n), B = obroci[t.m], kb = st.kot[t.m]; if (imaRoko(o, kot, t.k, t.s) && (polna(B, kb, t.mk) || imaRoko(B, kb, t.mk, t.ms))) return p; }
   return null;
 }
-function odpadliR(obroci, st) {
+function odpadli(obroci, st) {
   const vsi = [], { moji } = dobiStike(obroci);
   for (;;) {
     const prosti = obroci.map((_, n) => n).filter(n => !st.proc[n] && !moji[n].some(p => drzi(obroci, st, p)));
@@ -445,7 +384,7 @@ function odpadliR(obroci, st) {
   }
 }
 // Najkrajša pot do prvega dela, ki odpade. Položaji, ki so za sosede enaki, so en razred.
-function doPrvegaR(obroci, st, najvec) {
+function doPrvega(obroci, st, najvec = NAJVEC_STANJ) {
   const zivi = obroci.map((_, n) => n).filter(n => !st.proc[n]), kje = new Map(zivi.map((n, i) => [n, i]));
   const { moji } = dobiStike(obroci), S = zivi.map(n => moji[n].filter(p => tu(st, p)).map(p => ({ p, ...stran(p, n) })));
   // Za vsak del: razredi z žico (z) in ročico (r) na njegovih stikih.
@@ -502,93 +441,12 @@ function doPrvegaR(obroci, st, najvec) {
   return null;
 }
 
-const ovira = (obroci, st, n, kot) => (zRoko(obroci) ? oviraR : oviraP)(obroci, st, n, kot);
-const odpadli = (obroci, st) => (zRoko(obroci) ? odpadliR : odpadliP)(obroci, st);
-const doPrvega = (obroci, st, najvec = NAJVEC_STANJ) => (zRoko(obroci) ? doPrvegaR(obroci, st, najvec) : doPrvegaP(obroci, st));
-
 // En korak obroča n v smer 1 ali -1. Vrne { ovira } ali { odpadli }.
 function korak(obroci, st, n, smer) {
   const kot = premik(obroci[n], st.kot[n], smer), o = kot === null ? konecPoti(obroci, st, n) : ovira(obroci, st, n, kot);
   if (o) return { ovira: o };
   st.kot[n] = kot;
   return { odpadli: odpadli(obroci, st) };
-}
-
-// Položaji, ki se za sosednje obroče ne razlikujejo, sodijo v isti razred. Zato je stanj dovolj malo za iskanje.
-function razredi(obroci, st, n, P) {
-  const maska = k => {
-    let r = 0, b = 0;
-    P.forEach((p, x) => {
-      if (p.i !== n && p.j !== n) return;
-      const m = p.i === n ? p.a : p.b;
-      if (jeReza(obroci[n], k, m)) r |= 1 << x;
-      if (jeBunkica(obroci[n], k, m)) b |= 1 << x;
-    });
-    return [r, b];
-  };
-  const M = [...Array(KORAKOV).keys()].map(maska), enak = (a, b) => M[a][0] === M[b][0] && M[a][1] === M[b][1];
-  const prvi = [...Array(KORAKOV).keys()].find(k => !enak(k, mod(k - 1))) ?? 0;
-  const R = [], kje = [];
-  for (let q = 0; q < KORAKOV; q++) {
-    const k = mod(prvi + q);
-    if (!q || !enak(k, mod(k - 1))) R.push({ od: k, dolg: 0, reza: M[k][0], bunk: M[k][1] });
-    R.at(-1).dolg++; kje[k] = R.length - 1;
-  }
-  return { R, kje };
-}
-
-// Najkrajša pot do prvega obroča, ki odpade: [{ obroc, korakov }] ali null, če je ni.
-function doPrvegaP(obroci, st) {
-  const P = dobiPrehode(obroci).filter(p => tu(st, p)), zivi = obroci.map((_, n) => n).filter(n => !st.proc[n]);
-  const T = zivi.map(n => razredi(obroci, st, n, P)), N = zivi.length;
-  const moji = zivi.map(n => P.reduce((m, p, x) => (p.i === n || p.j === n ? m | 1 << x : m), 0));
-  const pari = zivi.map(n => [...new Set(P.filter(p => p.i === n || p.j === n).map(p => p.par))].map(q => P.reduce((m, p, x) => (p.par === q ? m | 1 << x : m), 0)));
-  const mera = []; let vseh = 1;
-  for (const t of T) { mera.push(vseh); vseh *= t.R.length; }
-  const zac = zivi.map((n, i) => T[i].kje[st.kot[n]]);
-  const kljuc = c => c.reduce((v, x, i) => v + x * mera[i], 0);
-  const videno = new Map([[kljuc(zac), null]]); // stanje -> [prejšnje stanje, obroč, premik v razredih]
-  let sloj = [zac];
-  const pot = (c, konec) => {
-    const m = [];
-    for (let k = kljuc(c), v; (v = videno.get(k)); k = v[0]) m.unshift(v);
-    // Razrede spremeni nazaj v korake, vsak premik do sredine ciljnega razreda.
-    const kot = [...st.kot];
-    return m.map(([, i, d], q) => {
-      const { R, kje } = T[i], n = zivi[i], s = Math.sign(d), r = R[(((kje[kot[n]] + d) % R.length) + R.length) % R.length];
-      const cilj = mod(r.od + (r.dolg >> 1));
-      let kor = mod((cilj - kot[n]) * s);
-      if (!kor) kor = KORAKOV;
-      kot[n] = cilj;
-      return { obroc: n, korakov: s * kor };
-    });
-  };
-  while (sloj.length) {
-    const nov = [];
-    for (const c of sloj) {
-      const k0 = kljuc(c);
-      for (let i = 0; i < N; i++) {
-        let R = 0, B = 0;
-        for (let j = 0; j < N; j++) if (j !== i) { const r = T[j].R[c[j]]; R |= r.reza; B |= r.bunk; }
-        B &= moji[i];
-        const L = T[i].R.length;
-        for (const s of [1, -1]) for (let d = 1; d < L; d++) {
-          const x = (((c[i] + s * d) % L) + L) % L, r = T[i].R[x];
-          if ((r.bunk & ~R) || (B & ~r.reza)) break;
-          const k = k0 + (x - c[i]) * mera[i];
-          if (videno.has(k)) continue;
-          const q = c.slice(); q[i] = x;
-          videno.set(k, [k0, i, s * d]);
-          const odprto = R | r.reza;
-          if (pari.some(pp => pp.every(m => m & odprto))) return Object.assign(pot(q), { stanj: videno.size });
-          if (videno.size > NAJVEC_STANJ) return null;
-          nov.push(q);
-        }
-      }
-    }
-    sloj = nov;
-  }
-  return null;
 }
 
 // Cela rešitev iz danega stanja, obroč za obročem. Ker odpadli obroč pot le sprosti, je iskanje po delih zanesljivo.
@@ -614,7 +472,7 @@ function resi(obroci, st0 = zacetek(obroci), najvec = NAJVEC_STANJ) {
   return Object.assign(poteze, { stanj });
 }
 
-const OBROCI = { KORAKOV, KORAK_PALICE, ROCICA, dobiPrehode, dobiStike, zRoko, jePalica, smerPalice, premik, kotNa, polna, imaRoko, stran, drzi, zacetek, jeReza, ovira, odprt, odpadli, korak, doPrvega, resi };
+const OBROCI = { KORAKOV, KORAK_PALICE, dobiStike, jePalica, smerPalice, premik, kotNa, polna, imaRoko, stran, drzi, ROCICA, zacetek, ovira, odpadli, korak, doPrvega, resi };
 if (typeof module === 'object') module.exports = OBROCI; else window.OBROCI = OBROCI;
 })();
 </script>
@@ -1111,66 +969,6 @@ const moduli = {
 ]
 ; },
 './obroci.json': m => { m.exports = [
-[[1,2.0391,1,11,[]],[2.366,1.673,1,6,[]],[3.332,0.7071,0.7071,22,[]]],
-[[1.673,1,1,21,[]],[2.856,1.683,0.7071,19,[]],[0.7071,1.9659,0.7071,21,[12,15]]],
-[[2.9925,1.3195,0.7071,6,[21]],[1.673,1.673,1,5,[11]],[0.7071,0.7071,0.7071,19,[8]]],
-[[2.366,1.866,1,8,[]],[3.866,1,1,21,[2,4,9]],[1,1.5,1,16,[]]],
-[[2.183,1.683,0.7071,20,[]],[2.866,2.866,1,9,[]],[4.5391,3.3143,1,19,[]],[1,1,1,6,[12]]],
-[[2.5,2.0266,1,10,[1,5,20]],[1,2.8926,1,6,[11,14,17,23]],[2.1464,0.7071,0.7071,16,[23]],[3.8195,2.3801,0.7071,19,[2]]],
-[[2.0266,1.673,1,3,[6,12,15,22]],[2.9925,0.7071,0.7071,22,[]],[0.7071,2.0266,0.7071,6,[]],[2.9925,2.639,0.7071,3,[16,21]]],
-[[2.366,1,0.7071,4,[8,19,21]],[3.049,2.183,1,18,[]],[1,1,1,15,[]],[1.866,2.866,0.7071,7,[18]]],
-[[0.7071,0.7071,0.7071,16,[6]],[0.7071,1.9319,0.7071,0,[]],[1.7678,2.5442,0.7071,5,[16]],[2.7337,1.5783,1,20,[10,15]]],
-[[3.049,2.183,0.7071,13,[]],[3.9151,3.049,0.7071,9,[1,4,15]],[2.366,1,1,3,[6]],[1,1.366,1,18,[1,5,9]]],
-[[3.3461,1.9659,0.7071,7,[15]],[4.312,1,1,18,[3,6,12]],[2.0266,1.6124,1,18,[4]],[0.7071,1.9659,0.7071,5,[21,23]]],
-[[1.5731,1.5731,0.7071,4,[0]],[1.832,2.5391,0.7071,12,[5]],[0.7071,0.7071,0.7071,18,[2,6,10]],[3.1514,2.8926,1,3,[6,9,13]]],
-[[2.9925,0.9659,0.7071,11,[5]],[2.0266,1.9319,1,21,[2]],[0.7071,2.2854,0.7071,13,[7,10,16,21]],[3.9584,0.7071,0.7071,11,[7,15,17,21]]],
-[[3.639,1.7071,1,13,[2,7]],[2.4142,1,1,2,[8]],[1,1,1,17,[1,4,23]],[4.6049,0.7412,0.7071,19,[1,8,11]]],
-[[1.5731,1.5731,0.7071,2,[6,10]],[1.832,2.5391,0.7071,17,[7,10]],[0.7071,0.7071,0.7071,17,[4]],[3.1514,2.8926,1,0,[8,10,20]]],
-[[3.639,1.7071,1,13,[4,7]],[2.4142,1,1,2,[6,8]],[1,1,1,9,[1,20]],[4.6049,0.7412,0.7071,17,[0,9,14,21]]],
-[[2.0731,2,1,21,[7,11,17]],[3.0731,1,1,14,[7]],[0.7071,2,0.7071,12,[]],[2.4392,3.366,1,3,[22]],[3.4392,2.366,1,20,[13]]],
-[[2.2802,1.9142,0.7071,2,[19,23]],[1.5731,1.2071,0.7071,19,[4]],[3.3409,2.5266,0.7071,0,[]],[2.5391,0.9483,0.7071,16,[12]],[0.7071,0.7071,0.7071,1,[16]]],
-[[3.366,2.366,1,11,[7]],[3.0125,3.6855,0.7071,12,[3,21]],[2.366,1.366,1,4,[1]],[3.7321,1,1,1,[9,11,16]],[1,1.7321,1,6,[]]],
-[[2.2247,1.7071,1,20,[23]],[2.5908,3.0731,1,16,[2,13,19]],[3.5908,2.0731,1,21,[2,17]],[4.7738,2.7561,0.7071,1,[]],[1,1,1,7,[]]],
-[[1.8901,0.7071,0.7071,22,[10,18]],[2.5731,1.8901,1,22,[9,19]],[1.866,3.1149,1,5,[2]],[0.7071,1.0241,0.7071,9,[12]],[3.2802,3.1149,1,0,[3,21]]],
-[[1.9659,2.7678,0.7071,8,[]],[3.2854,2.4142,1,4,[8,11,15,22]],[3.2854,1,1,9,[14]],[4.5101,1.7071,1,19,[12,23]],[1,3.7337,1,13,[7,20,22]]],
-[[1.0607,2.366,1,14,[1,10,18,20]],[0.7071,3.6855,0.7071,1,[]],[2.4267,2,1,14,[19]],[1.4267,1,1,19,[11,23]],[4.0997,1.5517,1,17,[]]],
-[[1.99,2.1489,0.7071,21,[2,10]],[1.2829,2.856,0.7071,12,[15]],[1.0241,1.8901,0.7071,3,[6]],[2.856,1.6489,0.7071,10,[]],[0.7071,0.7071,0.7071,23,[4,12,14]]],
-[[3.6855,1.3536,1,16,[19]],[2.3195,1.3536,0.7071,19,[5,13]],[1,1,1,12,[0,6]],[5.0997,1.3536,1,1,[12,18]],[4.3926,2.5783,1,9,[2,12]]],
-[[1.3901,2.2247,1,14,[20]],[2.0972,1,1,16,[1,13,20]],[2.8043,2.2247,1,18,[22]],[0.7071,3.4078,0.7071,14,[21]],[4.4774,2.673,1,1,[]]],
-[[2.6365,2.5366,0.7071,11,[0,4,20,22]],[2.3195,1.3536,0.7071,14,[11,18,20]],[3.5025,1.0366,0.7071,16,[20]],[1,1,1,10,[]],[3.8195,2.2196,0.7071,6,[17,21,23]]],
-[[3.7927,2.4392,0.7071,12,[8]],[4.2927,1.5731,0.7071,21,[0,18]],[3.4267,0.7071,0.7071,7,[]],[2.366,1.3195,0.7071,3,[17,23]],[1,1.3195,1,10,[1]],[4.7927,2.4392,0.7071,0,[11]]],
-[[4.1213,3.673,1,5,[8,16,20]],[3.1213,2.673,1,18,[10]],[1.4483,3.1213,1,9,[14]],[2.673,1,1,11,[8]],[1,1.4483,1,11,[4]],[5.4408,3.3195,0.7071,19,[5,7]]],
-[[3.856,2.0731,0.7071,10,[13,16,21]],[4.7221,2.5731,0.7071,3,[7,23]],[2.673,2.7561,1,19,[]],[4.7221,1.5731,0.7071,1,[4]],[5.5881,0.7071,0.7071,19,[2]],[1,2.3079,1,15,[1,10,12]]],
-[[3.049,3.549,0.7071,10,[15,22]],[3.049,2.549,0.7071,8,[12,15,18]],[2.183,1.683,0.7071,22,[]],[3.9151,3.049,0.7071,15,[10,18]],[1,1,1,14,[17,20]],[5.2345,2.6955,1,15,[]]],
-[[3.5731,3.5731,0.7071,15,[]],[2.3901,2.8901,1,11,[5,18,21]],[1.3901,1.8901,1,0,[6,13,19]],[2.7561,1.5241,1,18,[12]],[0.7071,0.7071,0.7071,3,[6,18]],[4.5391,3.3143,0.7071,0,[3,5,11,13]]],
-[[2.0266,1,1,11,[0,15,17,20]],[0.7071,1.3536,0.7071,4,[1,12,23]],[3.4408,1,1,17,[4,11]],[4.1479,2.2247,1,16,[2,8,11]],[4.855,1,1,23,[3,18]]],
-[[2.0266,1.366,1,13,[7,17,23]],[3.3926,1,1,22,[3]],[4.3926,2,1,15,[1,5,9]],[3.0266,2.366,1,11,[1,20]],[0.7071,1.0125,0.7071,19,[0,12]]],
-[[2.7321,1,1,18,[0]],[1,1,1,6,[]],[3.0981,2.366,1,2,[7,23]],[4.0981,1.366,1,1,[20]],[4.4641,2.7321,1,1,[11,20,22]]],
-[[4.7944,2.2247,1,17,[]],[3.1213,2.673,1,6,[12]],[2.673,1,1,21,[0,16]],[1,1.4483,1,19,[10,14]],[5.7944,3.2247,1,7,[2,4,17]],[1.4483,3.1213,1,23,[9,20]]],
-[[0.7071,2.549,0.7071,4,[16]],[1.5731,2.049,0.7071,21,[2,18]],[2.7561,1.366,1,14,[10]],[4.1222,1,1,3,[6,18,20]],[0.7071,1.549,0.7071,1,[20]]],
-[[1.3901,2.5731,1,5,[19]],[0.7071,1.3901,0.7071,18,[2,5,9,21]],[2.8901,1.7071,1,11,[18,21]],[4.1149,2.4142,1,1,[14]],[4.1149,1,1,11,[1,14]],[3.7613,3.7337,0.7071,11,[1,7,15,17]]],
-[[0.7071,1.2071,0.7071,9,[6,12]],[2.0731,1.2071,1,22,[18]],[3.4392,1.2071,0.7071,22,[4,11,15]],[4.3052,1.7071,0.7071,3,[13,17]],[5.2711,2.673,1,8,[]],[4.3052,0.7071,0.7071,21,[10,16,18]]],
-[[2.2247,1.7071,1,19,[14]],[3.7247,2.5731,1,11,[15,17]],[1,2.4142,1,13,[7,10,17]],[1,1,1,15,[12]],[5.139,2.5731,1,0,[12]],[4.4319,3.7979,1,8,[5,11]]],
-[[3.2854,2.2247,1,5,[15,18]],[1.9659,2.5783,0.7071,22,[13]],[4.6996,2.2247,1,21,[0,3,18]],[3.9925,1,1,22,[14,18]],[1,1.6124,1,9,[]],[5.4067,1,1,23,[2,4,15]]],
-[[4.4641,3.7321,1,12,[]],[4.0981,2.366,1,4,[7,17]],[2.366,2.366,1,7,[11,18]],[5.3228,1.1413,1,22,[12,18]],[1,2,1,9,[5,15,17]],[5.7836,4.0856,0.7071,21,[0,8,15,17]],[2,1,1,19,[14]]],
-[[1.5731,1.3195,0.7071,15,[]],[0.7071,0.8195,0.7071,7,[2,4,10]],[0.7071,1.8195,0.7071,11,[0,16]],[1.5731,2.3195,0.7071,6,[12,19]],[2.6338,0.7071,0.7071,12,[7]],[3.4998,1.5731,0.7071,0,[6,8,19]]],
-[[2.9925,2.0266,1,18,[14]],[1.673,1.673,0.7071,8,[1,3,11]],[4.2173,3.2513,1,5,[15]],[5.442,2.0266,1,21,[]],[1.4142,0.7071,0.7071,23,[3,11,13,15]],[0.7071,1.4142,0.7071,2,[20]]],
-[[3.3926,1.9659,1,20,[6,11]],[2.4267,1,0.7071,20,[13,17,23]],[4.5756,2.6489,0.7071,19,[]],[2.7096,3.1489,0.7071,0,[]],[1.3901,3.5025,1,8,[20,22]],[0.7071,2.3195,0.7071,14,[3,8,17,21]],[1.0607,1,1,9,[]]],
-[[4.7362,2.673,1,22,[17]],[5.7021,3.639,0.7071,23,[]],[4.2879,1,1,21,[2]],[2.6149,1.4483,1,13,[8,19]],[3.0632,3.1213,1,10,[13]],[1.3901,3.5696,1,22,[]],[0.7071,2.3866,0.7071,5,[0,8,13]]],
-[[0.7071,0.7071,0.7071,18,[0,21]],[1.8901,1.3901,1,4,[18,23]],[2.2561,2.7561,1,4,[16]],[3.2561,1.7561,1,4,[]],[4.6704,1.7561,1,17,[7,9,12]],[5.5364,3.2561,1,7,[17]]],
-[[3.3801,1.9659,0.7071,7,[0,2]],[2.3195,1.3536,0.7071,20,[2,8,13,23]],[1,1,1,15,[]],[4.5632,1.6489,0.7071,16,[21,23]],[3.6971,3.1489,0.7071,17,[20]],[4.8801,2.832,0.7071,6,[14,23]]],
-[[4.698,1,1,23,[4,12,15,20]],[5.564,2.5,1,1,[]],[3.332,1,0.7071,18,[10]],[2.366,1.9659,1,2,[22]],[1,2.332,1,12,[8,19]],[2,3.332,1,10,[14]],[4.8569,3.7247,1,1,[4,8,22]]],
-[[5.9051,4.0567,0.7071,0,[]],[4.9392,3.0908,1,10,[14]],[5.6463,1.866,1,19,[14]],[4.2321,1.866,1,10,[6,14]],[2.7321,1,1,21,[2]],[1.366,1.366,1,12,[0,18,21]],[1,2.7321,1,3,[18]]],
-[[2,1.3195,1,22,[17]],[3.366,1.3195,0.7071,3,[8,12]],[4.366,1.3195,0.7071,22,[10]],[5.4267,0.7071,0.7071,11,[]],[3.866,2.1855,0.7071,11,[16]],[1,2.3195,1,13,[20]],[6.0391,1.7678,0.7071,4,[11,13]]],
-[[1,1.5241,1,8,[18,20,23]],[2.7321,1.5241,1,18,[7,23]],[3.0981,2.8901,1,22,[1,9,17]],[4.0981,1.8901,1,14,[8]],[5.5981,2.7561,1,1,[]],[4.7811,0.7071,0.7071,23,[2,10,18]]],
-[[3.4495,2.2437,1,23,[5,8]],[3.4495,3.6579,1,6,[3,22]],[2.2247,1.5366,1,21,[0,15,18]],[4.769,1.8901,0.7071,1,[11]],[2.2247,2.9508,1,22,[3]],[5.086,0.7071,0.7071,23,[]],[1,2.2437,1,21,[0,4,6,13]]],
-[[2.639,1,1,14,[8,21,23]],[1.673,1.9659,0.7071,3,[23]],[3.6049,1.9659,0.7071,23,[3]],[0.7071,1.7071,0.7071,18,[9,13]],[4.2173,3.0266,0.7071,8,[15]],[0.9659,2.673,0.7071,8,[2,13]],[5.5833,3.0266,1,20,[13]]],
-[[2.673,1,1,23,[4]],[4.0872,1,1,7,[12]],[1,1.4483,1,15,[3,22]],[1,3.1803,1,7,[]],[5.4533,1,0.7071,2,[10,18]],[3.3801,2.2247,1,8,[16]]],
-[[0.8018,2.7337,0.7071,13,[16]],[1.4142,1.673,0.7071,4,[7]],[1.673,0.7071,0.7071,18,[1,13]],[2.3801,1.4142,0.7071,12,[9]],[3.4408,2.0266,0.7071,0,[9,13]],[0.7071,0.9659,0.7071,10,[7]],[4.0532,3.0872,0.7071,10,[7]]],
-[[0.8018,2.7337,0.7071,13,[17]],[1.4142,1.673,0.7071,4,[7]],[1.673,0.7071,0.7071,18,[1]],[2.3801,1.4142,0.7071,12,[9]],[3.4408,2.0266,0.7071,0,[11,13,21]],[0.7071,0.9659,0.7071,10,[7]],[4.0532,3.0872,0.7071,11,[7]]],
-[[3.2979,2.4749,1,20,[]],[2.0731,1.7678,1,17,[0,13]],[0.7071,1.7678,0.7071,8,[]],[3.2979,1.0607,1,12,[3,6]],[4.6174,0.7071,0.7071,2,[13,15,20]],[4.5226,3.6996,1,8,[15,19,21]],[5.8421,4.0532,0.7071,8,[0,15,21]]],
-[[3.2979,2.4749,1,20,[]],[2.0731,1.7678,1,17,[0,13]],[0.7071,1.7678,0.7071,23,[]],[3.2979,1.0607,1,12,[3,6]],[4.6174,0.7071,0.7071,19,[0,3,15]],[4.5226,3.6996,1,7,[16,20,22]],[5.8421,4.0532,0.7071,22,[15]]],
-[[3.2979,2.4749,1,21,[]],[2.0731,1.7678,1,16,[0,13]],[0.7071,1.7678,0.7071,1,[11]],[3.2979,1.0607,1,12,[3,6]],[4.6174,0.7071,0.7071,5,[11,13,16]],[4.5226,3.6996,1,8,[15,19,21]],[5.8421,4.0532,0.7071,3,[8,15,19,22]]],
 [{"x":4.3,"y":4.749,"r":0.7,"reza":3,"sirina":2,"roke":[]},{"x":3.3,"y":3.449,"os":1,"h":6,"w":0,"m":4,"oblika":"palica","roke":[{"k":5,"s":-1,"d":0},{"k":0,"s":1,"d":-0.11519}]},{"x":1.5,"y":3.41905,"r":1.5,"reza":12,"sirina":3,"roke":[{"k":22,"s":-1}]},{"x":2.05191,"y":3.18368,"r":0.6,"reza":13,"sirina":3,"roke":[]},{"x":2.15,"y":0.85,"r":0.85,"reza":null,"sirina":3,"roke":[{"k":7,"s":1},{"k":0,"s":1}]}],
 [{"x":2.08,"y":2.39912,"r":0.7,"reza":15,"sirina":3,"roke":[{"k":6,"s":1}]},{"x":1.3,"y":3.39912,"os":2,"h":5,"w":0,"m":4,"oblika":"palica","roke":[]},{"x":3.67687,"y":2.49912,"r":0.6,"reza":2,"sirina":3,"roke":[{"k":12,"s":1},{"k":14,"s":1}]},{"x":3.0913,"y":0.85,"r":0.85,"reza":0,"sirina":3,"roke":[{"k":5,"s":1}]},{"x":1.34594,"y":0.97745,"r":0.6,"reza":null,"sirina":3,"roke":[{"k":4,"s":1},{"k":0,"s":1},{"k":22,"s":1}]}],
 [{"x":3.03107,"y":2.76916,"r":0.55,"reza":22,"sirina":2,"roke":[{"k":4,"s":1}]},{"x":3.49467,"y":1.50126,"r":0.5,"reza":16,"sirina":2,"roke":[{"k":7,"s":1}]},{"x":3.81107,"y":4.21916,"os":2,"h":4,"w":1.2,"m":4,"oblika":"U","roke":[{"k":3,"s":1,"d":0}]},{"x":1.35,"y":1.35,"r":1.35,"reza":14,"sirina":2,"roke":[{"k":3,"s":1},{"k":0,"s":1}]},{"x":1.10525,"y":1.72762,"r":0.6,"reza":14,"sirina":2,"roke":[{"k":8,"s":1}]}],
@@ -1299,83 +1097,23 @@ module.exports = { preberi, NAJVEC_CRK };
 './obroci.js': (module, require) => {
 // Pravila nivoja OBROČI. Isto datoteko uporabljata soba in stran, da oba računata enako.
 //
-// Vrsti nivojev sta dve, obe na korake: 24 korakov je en krog.
-//
-// Z ROČICAMI (deli imajo polje roke): obroči in palice se ne križajo, drži jih ročica z objemko, ki seže do soseda.
+// Obroči in palice se ne križajo, drži jih ročica z objemko, ki seže do soseda. Vse se premika po korakih, 24 je en krog.
 // - Del se zavrti ali premakne le, če nobena njegova objemka ne drži soseda. Žica soseda pa skozi objemko prosto drsi.
 // - Objemka spusti, ko pride do nje reža soseda ali ko palica zdrsne iz nje.
 // - Ročica ne gre mimo soseda, razen skozi njegovo režo.
 // - Del odpade, ko nikogar ne drži in nihče ne drži njega. Sklenjen obroč nima reže, zato odpade, ko popustijo vse njegove objemke.
 // - Palica, L in U drsijo naravnost: palica v obe smeri, L in U le tako, da se prosti konec umakne.
-//
-// PREPLETENI (starejši nivoji): dva obroča se križata v dveh prehodih, imata režo in bunkice.
-// - Bunkica ne more čez prehod, razen če je tam reža drugega obroča.
-// - Par je odprt, kadar je v katerem od njegovih prehodov reža enega ali drugega.
-// - Obroč odpade, ko so hkrati odprti vsi pari, ki ga držijo.
-//
-// V obeh odpadli del le sprosti pot, vsi premiki pa so povratni, zato se igralec ne more zapreti v položaj brez rešitve.
+// Odpadli del le sprosti pot, vsi premiki pa so povratni, zato se igralec ne more zapreti v položaj brez rešitve.
 'use strict';
 (() => {
 const KORAKOV = 24;
-const SIRINA_REZE = 1; // Reža pokrije prehod tudi, če je korak levo ali desno od njega.
 const NAJVEC_STANJ = 400000;
 const mod = n => ((n % KORAKOV) + KORAKOV) % KORAKOV;
 
-// Prehodi med obroči: a je korak na obroču i, b na obroču j. Pri prvem prehodu para je zgoraj i, pri drugem j.
-function prehodi(obroci) {
-  const p = [], korak = 2 * Math.PI / KORAKOV;
-  obroci.forEach((A, i) => obroci.forEach((B, j) => {
-    if (j <= i) return;
-    const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
-    if (d >= A.r + B.r) return;
-    const smer = Math.atan2(dy, dx), al = Math.acos((d * d + A.r * A.r - B.r * B.r) / (2 * d * A.r)), be = Math.acos((d * d + B.r * B.r - A.r * A.r) / (2 * d * B.r));
-    for (const z of [1, -1]) p.push({
-      i, j, par: i * 100 + j, zgoraj: z > 0 ? i : j,
-      a: mod(Math.round((smer + z * al) / korak)), b: mod(Math.round((smer + Math.PI - z * be) / korak)),
-      x: A.x + A.r * Math.cos(smer + z * al), y: A.y + A.r * Math.sin(smer + z * al),
-    });
-  }));
-  return p;
-}
-const zaprto = new WeakMap(); // obroci -> prehodi, da se ne računajo ob vsakem koraku
-function dobiPrehode(obroci) {
-  if (!zaprto.has(obroci)) zaprto.set(obroci, prehodi(obroci));
-  return zaprto.get(obroci);
-}
-
-const jeReza = (o, kot, k) => { const d = mod(o.reza + kot - k); return d <= SIRINA_REZE || d >= KORAKOV - SIRINA_REZE; };
-const jeBunkica = (o, kot, k) => o.bunkice.some(b => mod(b + kot) === k);
 const zacetek = obroci => ({ kot: obroci.map(() => 0), proc: obroci.map(() => false) });
 const tu = (st, p) => !st.proc[p.i] && !st.proc[p.j];
-const odprt = (obroci, st, p) => jeReza(obroci[p.i], st.kot[p.i], p.a) || jeReza(obroci[p.j], st.kot[p.j], p.b);
-
-// Prehod, v katerem bi obroč n pri zasuku kot zadel ob drugega, ali null.
-function oviraP(obroci, st, n, kot) {
-  for (const p of dobiPrehode(obroci)) {
-    if (!tu(st, p) || (p.i !== n && p.j !== n)) continue;
-    const [moj, drug, mk, dk] = p.i === n ? [obroci[n], p.j, p.a, p.b] : [obroci[n], p.i, p.b, p.a];
-    if ((jeBunkica(moj, kot, mk) && !jeReza(obroci[drug], st.kot[drug], dk))
-      || (jeBunkica(obroci[drug], st.kot[drug], dk) && !jeReza(moj, kot, mk))) return p;
-  }
-  return null;
-}
-
-// Obroči, ki jih v tem trenutku ne drži noben drug, odpadejo. Vrne njihove številke.
-function odpadliP(obroci, st) {
-  const vsi = [];
-  for (;;) {
-    const P = dobiPrehode(obroci).filter(p => tu(st, p)), odprti = new Set(P.filter(p => odprt(obroci, st, p)).map(p => p.par));
-    const prosti = obroci.map((_, n) => n).filter(n => !st.proc[n] && P.every(p => (p.i !== n && p.j !== n) || odprti.has(p.par)));
-    if (!prosti.length) return vsi;
-    for (const n of prosti) st.proc[n] = true;
-    vsi.push(...prosti);
-  }
-}
-
-// ---------- nivoji z ročicami ----------
 const ROCICA = .3;       // razmik med žicama, ki ju povezuje ročica
 const KORAK_PALICE = .26;
-const zRoko = obroci => !!obroci[0].roke;
 const jePalica = o => o.h !== undefined; // { x, y, os, h, w, oblika, m }: dolžina 2h korakov, os 0 vodoravno, 1 navpično, 2 in 3 obrnjeno
 const OSI = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const smerPalice = o => { const [ux, uy] = OSI[o.os]; return { ux, uy, vx: -uy, vy: ux }; };
@@ -1437,13 +1175,13 @@ function drzi(obroci, st, p) {
   const A = obroci[p.i], B = obroci[p.j], ka = st.kot[p.i], kb = st.kot[p.j];
   return (imaRoko(A, ka, p.a, p.sa) && polna(B, kb, p.b)) || (imaRoko(B, kb, p.b, p.sb) && polna(A, ka, p.a));
 }
-function oviraR(obroci, st, n, kot) {
+function ovira(obroci, st, n, kot) {
   const moji = dobiStike(obroci).moji[n].filter(p => tu(st, p)), o = obroci[n];
   for (const p of moji) { const t = stran(p, n); if (imaRoko(o, st.kot[n], t.k, t.s) && polna(obroci[t.m], st.kot[t.m], t.mk)) return p; }
   for (const p of moji) { const t = stran(p, n), B = obroci[t.m], kb = st.kot[t.m]; if (imaRoko(o, kot, t.k, t.s) && (polna(B, kb, t.mk) || imaRoko(B, kb, t.mk, t.ms))) return p; }
   return null;
 }
-function odpadliR(obroci, st) {
+function odpadli(obroci, st) {
   const vsi = [], { moji } = dobiStike(obroci);
   for (;;) {
     const prosti = obroci.map((_, n) => n).filter(n => !st.proc[n] && !moji[n].some(p => drzi(obroci, st, p)));
@@ -1453,7 +1191,7 @@ function odpadliR(obroci, st) {
   }
 }
 // Najkrajša pot do prvega dela, ki odpade. Položaji, ki so za sosede enaki, so en razred.
-function doPrvegaR(obroci, st, najvec) {
+function doPrvega(obroci, st, najvec = NAJVEC_STANJ) {
   const zivi = obroci.map((_, n) => n).filter(n => !st.proc[n]), kje = new Map(zivi.map((n, i) => [n, i]));
   const { moji } = dobiStike(obroci), S = zivi.map(n => moji[n].filter(p => tu(st, p)).map(p => ({ p, ...stran(p, n) })));
   // Za vsak del: razredi z žico (z) in ročico (r) na njegovih stikih.
@@ -1510,93 +1248,12 @@ function doPrvegaR(obroci, st, najvec) {
   return null;
 }
 
-const ovira = (obroci, st, n, kot) => (zRoko(obroci) ? oviraR : oviraP)(obroci, st, n, kot);
-const odpadli = (obroci, st) => (zRoko(obroci) ? odpadliR : odpadliP)(obroci, st);
-const doPrvega = (obroci, st, najvec = NAJVEC_STANJ) => (zRoko(obroci) ? doPrvegaR(obroci, st, najvec) : doPrvegaP(obroci, st));
-
 // En korak obroča n v smer 1 ali -1. Vrne { ovira } ali { odpadli }.
 function korak(obroci, st, n, smer) {
   const kot = premik(obroci[n], st.kot[n], smer), o = kot === null ? konecPoti(obroci, st, n) : ovira(obroci, st, n, kot);
   if (o) return { ovira: o };
   st.kot[n] = kot;
   return { odpadli: odpadli(obroci, st) };
-}
-
-// Položaji, ki se za sosednje obroče ne razlikujejo, sodijo v isti razred. Zato je stanj dovolj malo za iskanje.
-function razredi(obroci, st, n, P) {
-  const maska = k => {
-    let r = 0, b = 0;
-    P.forEach((p, x) => {
-      if (p.i !== n && p.j !== n) return;
-      const m = p.i === n ? p.a : p.b;
-      if (jeReza(obroci[n], k, m)) r |= 1 << x;
-      if (jeBunkica(obroci[n], k, m)) b |= 1 << x;
-    });
-    return [r, b];
-  };
-  const M = [...Array(KORAKOV).keys()].map(maska), enak = (a, b) => M[a][0] === M[b][0] && M[a][1] === M[b][1];
-  const prvi = [...Array(KORAKOV).keys()].find(k => !enak(k, mod(k - 1))) ?? 0;
-  const R = [], kje = [];
-  for (let q = 0; q < KORAKOV; q++) {
-    const k = mod(prvi + q);
-    if (!q || !enak(k, mod(k - 1))) R.push({ od: k, dolg: 0, reza: M[k][0], bunk: M[k][1] });
-    R.at(-1).dolg++; kje[k] = R.length - 1;
-  }
-  return { R, kje };
-}
-
-// Najkrajša pot do prvega obroča, ki odpade: [{ obroc, korakov }] ali null, če je ni.
-function doPrvegaP(obroci, st) {
-  const P = dobiPrehode(obroci).filter(p => tu(st, p)), zivi = obroci.map((_, n) => n).filter(n => !st.proc[n]);
-  const T = zivi.map(n => razredi(obroci, st, n, P)), N = zivi.length;
-  const moji = zivi.map(n => P.reduce((m, p, x) => (p.i === n || p.j === n ? m | 1 << x : m), 0));
-  const pari = zivi.map(n => [...new Set(P.filter(p => p.i === n || p.j === n).map(p => p.par))].map(q => P.reduce((m, p, x) => (p.par === q ? m | 1 << x : m), 0)));
-  const mera = []; let vseh = 1;
-  for (const t of T) { mera.push(vseh); vseh *= t.R.length; }
-  const zac = zivi.map((n, i) => T[i].kje[st.kot[n]]);
-  const kljuc = c => c.reduce((v, x, i) => v + x * mera[i], 0);
-  const videno = new Map([[kljuc(zac), null]]); // stanje -> [prejšnje stanje, obroč, premik v razredih]
-  let sloj = [zac];
-  const pot = (c, konec) => {
-    const m = [];
-    for (let k = kljuc(c), v; (v = videno.get(k)); k = v[0]) m.unshift(v);
-    // Razrede spremeni nazaj v korake, vsak premik do sredine ciljnega razreda.
-    const kot = [...st.kot];
-    return m.map(([, i, d], q) => {
-      const { R, kje } = T[i], n = zivi[i], s = Math.sign(d), r = R[(((kje[kot[n]] + d) % R.length) + R.length) % R.length];
-      const cilj = mod(r.od + (r.dolg >> 1));
-      let kor = mod((cilj - kot[n]) * s);
-      if (!kor) kor = KORAKOV;
-      kot[n] = cilj;
-      return { obroc: n, korakov: s * kor };
-    });
-  };
-  while (sloj.length) {
-    const nov = [];
-    for (const c of sloj) {
-      const k0 = kljuc(c);
-      for (let i = 0; i < N; i++) {
-        let R = 0, B = 0;
-        for (let j = 0; j < N; j++) if (j !== i) { const r = T[j].R[c[j]]; R |= r.reza; B |= r.bunk; }
-        B &= moji[i];
-        const L = T[i].R.length;
-        for (const s of [1, -1]) for (let d = 1; d < L; d++) {
-          const x = (((c[i] + s * d) % L) + L) % L, r = T[i].R[x];
-          if ((r.bunk & ~R) || (B & ~r.reza)) break;
-          const k = k0 + (x - c[i]) * mera[i];
-          if (videno.has(k)) continue;
-          const q = c.slice(); q[i] = x;
-          videno.set(k, [k0, i, s * d]);
-          const odprto = R | r.reza;
-          if (pari.some(pp => pp.every(m => m & odprto))) return Object.assign(pot(q), { stanj: videno.size });
-          if (videno.size > NAJVEC_STANJ) return null;
-          nov.push(q);
-        }
-      }
-    }
-    sloj = nov;
-  }
-  return null;
 }
 
 // Cela rešitev iz danega stanja, obroč za obročem. Ker odpadli obroč pot le sprosti, je iskanje po delih zanesljivo.
@@ -1622,7 +1279,7 @@ function resi(obroci, st0 = zacetek(obroci), najvec = NAJVEC_STANJ) {
   return Object.assign(poteze, { stanj });
 }
 
-const OBROCI = { KORAKOV, KORAK_PALICE, ROCICA, dobiPrehode, dobiStike, zRoko, jePalica, smerPalice, premik, kotNa, polna, imaRoko, stran, drzi, zacetek, jeReza, ovira, odprt, odpadli, korak, doPrvega, resi };
+const OBROCI = { KORAKOV, KORAK_PALICE, dobiStike, jePalica, smerPalice, premik, kotNa, polna, imaRoko, stran, drzi, ROCICA, zacetek, ovira, odpadli, korak, doPrvega, resi };
 if (typeof module === 'object') module.exports = OBROCI; else window.OBROCI = OBROCI;
 })();
 
@@ -1636,10 +1293,10 @@ const K = require('./krizanka.js');
 const O = require('./obroci.js');
 const PODATKI = require('./nivoji.json');
 const KRIZANKE = require('./krizanke.json');
-// Prvih 60 nivojev so prepleteni obroči [x, y, polmer, reža, bunkice], naslednji so deli z ročicami (glej obroci.js).
-const OBROCI = require('./obroci.json').map(u => u.map(o => { if (!Array.isArray(o)) return o; const [x, y, r, reza, bunkice] = o; return { x, y, r, reza, bunkice }; }));
-// Nivoji z ročicami so prvi na vrsti, prepleteni obroči za njimi. Številke in ključi nivojev ostanejo isti.
-const PRVIH_OBROCEV = 60;
+// Deli z ročicami in objemkami, od lažjih do težjih (oblika je opisana v obroci.js).
+const OBROCI = require('./obroci.json');
+// Številke v ključih se začnejo pri 61: prvih 60 je imelo starejše prepletene obroče, evidenca odigranih v sobah pa jih še pozna.
+const STARIH_OBROCEV = 60;
 // Velike križanke imajo po 41 besed, zato niso v seriji vseh skupin. Izberejo se posebej.
 const SKUPINE = [
   ...PODATKI.map(s => ({ naslov: s.naslov, ugank: s.uganke.length, vSeriji: true })),
@@ -1663,8 +1320,7 @@ const Z_BESEDAMI = [...BESEDNI, ...KRIZANKE.flatMap((s, i) => s.krizanke.map(k =
 }))];
 // Obroči so zadnji iz istega razloga. Nove dodajaj na konec datoteke obroci.json.
 const NIVOJI = [...Z_BESEDAMI, ...OBROCI.map((obroci, i) => ({
-  skupina: PODATKI.length + KRIZANKE.length, naslov: 'OBROČI', slika: 'obroci', obroci, resitev: [], zacetek: [], kljuc: `obroci ${i + 1}`,
-  red: i < PRVIH_OBROCEV ? i + 1000 : i,
+  skupina: PODATKI.length + KRIZANKE.length, naslov: 'OBROČI', slika: 'obroci', obroci, resitev: [], zacetek: [], kljuc: `obroci ${STARIH_OBROCEV + i + 1}`,
   namig: obroci.length < 5 ? `Loči vse ${obroci.length} obroče` : `Loči vseh ${obroci.length} ${obroci.some(O.jePalica) ? 'delov' : 'obročev'}`,
 }))];
 const DELEZ_PRAVILNIH = 0.27; // toliko jih je v povprečju v izvirni aplikaciji
@@ -1853,7 +1509,7 @@ function pokaziResitev(p) {
   if (p.obroci) p.obroci.proc.fill(true);
 }
 
-module.exports = { CENE_OBROCEV, KAZEN_OBROCA, zavrti, pomocObrocev, BREZ_OBROCEV: Z_BESEDAMI.length, jeBesedaResena, BESEDNIH: BESEDNI.length, KAZEN_CRKE, CENE_KRIZANKE, poveziCrke, pomocKrizanke, pogledKrizanke, PRIBITEK_RESITVE, pokaziResitev, NIVOJI, resitev, SKUPINE, premesaj, zmesaj, zacetneCrke, pravilnihNaZacetku, CENE, ZLATE_NA_NIVO, novaPlosca, stanje, zamenjajCrki, pomoc, jePolje, jePravilno };
+module.exports = { STARIH_OBROCEV, CENE_OBROCEV, KAZEN_OBROCA, zavrti, pomocObrocev, BREZ_OBROCEV: Z_BESEDAMI.length, jeBesedaResena, BESEDNIH: BESEDNI.length, KAZEN_CRKE, CENE_KRIZANKE, poveziCrke, pomocKrizanke, pogledKrizanke, PRIBITEK_RESITVE, pokaziResitev, NIVOJI, resitev, SKUPINE, premesaj, zmesaj, zacetneCrke, pravilnihNaZacetku, CENE, ZLATE_NA_NIVO, novaPlosca, stanje, zamenjajCrki, pomoc, jePolje, jePravilno };
 
 },
 './soba.js': (module, require) => {
@@ -1969,10 +1625,12 @@ function zacniPlosco(soba, ig, zacetek) {
 // Uganke za eno igro: iz izbrane skupine ali po ena iz vsake (skupina -1).
 // Najprej pridejo na vrsto tiste, ki jih je ta soba igrala najmanjkrat.
 const kljuc = n => I.NIVOJI[n].kljuc ?? I.NIVOJI[n].resitev.join('').replaceAll('#', '');
+function najmanjIgrane(soba, s) {
+  const igrana = n => soba.odigrane[kljuc(n)] ?? 0, vse = [...I.NIVOJI.keys()].filter(n => I.NIVOJI[n].skupina === s);
+  return (I.SKUPINE[s].poVrsti ? vse : I.premesaj(vse)).sort((a, b) => igrana(a) - igrana(b));
+}
 function izberiUganke(soba) {
-  const igrana = n => soba.odigrane[kljuc(n)] ?? 0;
-  const vrstni = (s, t) => (I.SKUPINE[s].poVrsti ? t.sort((a, b) => I.NIVOJI[a].red - I.NIVOJI[b].red) : I.premesaj(t));
-  const iz = s => vrstni(s, [...I.NIVOJI.keys()].filter(n => I.NIVOJI[n].skupina === s)).sort((a, b) => igrana(a) - igrana(b));
+  const iz = s => najmanjIgrane(soba, s);
   return soba.skupina < 0 ? I.SKUPINE.flatMap((x, s) => (x.vSeriji ? [iz(s)[0]] : [])) : iz(soba.skupina).slice(0, NIVOJEV_V_IGRI);
 }
 
@@ -2025,9 +1683,8 @@ function poPremoru(soba) {
   if (soba.faza === 'cakalnica') return;
   if (soba.arhivirano || (soba.faza === 'igra' && soba.nivo === 0)) return novaIgra(soba);
   if (soba.faza === 'igra') {
-    const stara = soba.uganke[soba.nivo], igrana = n => soba.odigrane[kljuc(n)] ?? 0;
-    const druge = I.premesaj([...I.NIVOJI.keys()].filter(n => I.NIVOJI[n].skupina === I.NIVOJI[stara].skupina && !soba.uganke.includes(n)));
-    soba.uganke[soba.nivo] = druge.sort((a, b) => igrana(a) - igrana(b))[0] ?? stara;
+    const stara = soba.uganke[soba.nivo];
+    soba.uganke[soba.nivo] = najmanjIgrane(soba, I.NIVOJI[stara].skupina).find(n => !soba.uganke.includes(n)) ?? stara;
     soba.nivo--;
     for (const ig of soba.igralci) {
       if (ig.cas !== null) ig.rezultati.pop();
@@ -2131,7 +1788,7 @@ const ukazi = {
   ustvari({ ime, zeton, koda }) {
     ime = preveriIme(ime); preveriZeton(zeton);
     if (sobe.size >= NAJVEC_SOB) throw new Napaka('Trenutno je odprtih preveč sob. Poskusi kasneje.');
-    const soba = { koda: koda ?? novaKoda(), igralci: [], stevec: 0, vodja: 1, faza: 'cakalnica', nivo: -1, skupina: -1, uganke: [], odigrane: {}, clani: [], serij: 0, arhivirano: false, premor: false, gostitelj: zeton, klepet: [], sporocil: 0, crke: null, ugankVseh: I.NIVOJI.length, besednih: I.BESEDNIH, brezObrocev: I.BREZ_OBROCEV, zacetek: 0, v: 0, dejavnost: Date.now() };
+    const soba = { koda: koda ?? novaKoda(), igralci: [], stevec: 0, vodja: 1, faza: 'cakalnica', nivo: -1, skupina: -1, uganke: [], odigrane: {}, clani: [], serij: 0, arhivirano: false, premor: false, gostitelj: zeton, klepet: [], sporocil: 0, crke: null, ugankVseh: I.NIVOJI.length, besednih: I.BESEDNIH, objemke: true, brezObrocev: I.BREZ_OBROCEV, zacetek: 0, v: 0, dejavnost: Date.now() };
     sobe.set(soba.koda, soba);
     dodajIgralca(soba, zeton, ime);
     return { koda: soba.koda };
@@ -2261,6 +1918,26 @@ function shrani(soba) {
   return JSON.stringify({ ...soba, igralci: soba.igralci.map(ig => ({ ...ig, tok: null, odsotenOd: Date.now() })) });
 }
 
+// Soba iz izdaje, ki je imela za križankami najprej 60 prepletenih obročev in šele nato objemke.
+// Številke nivojev prestavi, prepletene v seriji pa zamenja z objemkami. Vrne true, če je treba začeti nivo znova.
+function zamenjajPrepletene(soba) {
+  soba.objemke = true;
+  const od = I.BREZ_OBROCEV, stare = I.STARIH_OBROCEV;
+  if (soba.brezObrocev !== od || ![od + stare, od + 2 * stare].includes(soba.ugankVseh)) return false;
+  const prepleten = n => n >= od && n < od + stare, prestavi = n => (n >= od + stare ? n - stare : n);
+  const stari = soba.uganke, trenutni = prepleten(stari[soba.nivo]);
+  soba.uganke = stari.map(n => (prepleten(n) ? null : prestavi(n)));
+  const proste = najmanjIgrane(soba, I.NIVOJI[od].skupina).filter(n => !soba.uganke.includes(n));
+  // Najprej tisti, ki jih še čaka igra. Pri že odigranih je pomembno le še ime skupine.
+  for (let i = stari.length - 1; i >= 0; i--) if (soba.uganke[i] === null) soba.uganke[i] = i >= soba.nivo ? proste[stari.slice(soba.nivo, i).filter(prepleten).length] : od;
+  soba.ugankVseh = I.NIVOJI.length;
+  for (const ig of soba.igralci) {
+    if (!ig.plosca) continue;
+    if (prepleten(ig.plosca.nivo)) { ig.plosca = null; ig.zlatePrej ??= ig.zlate; } else ig.plosca.nivo = prestavi(ig.plosca.nivo);
+  }
+  return trenutni && soba.faza === 'igra';
+}
+
 function obnovi(niz) {
   const soba = JSON.parse(niz);
   if (!soba.clani) { // Soba iz izdaje, ki še ni štela serij.
@@ -2268,6 +1945,7 @@ function obnovi(niz) {
     for (const ig of soba.igralci) soba.clani.push({ zeton: ig.zeton, ime: ig.ime, serij: 0, zmag: 0, nivojev: 0, skupaj: 0 });
   }
   soba.klepet ??= []; soba.sporocil ??= 0; // Soba iz izdaje brez klepeta.
+  const prekinjen = !soba.objemke && zamenjajPrepletene(soba);
   // Križanke so za besednimi nivoji, obroči za križankami. Začeta serija zato preživi izdajo, ki doda ali zamenja samo križanke,
   // križanka v njej pa izdajo, ki doda obroče. Prva izdaja z obroči polja brezObrocev v shranjenih sobah še nima.
   const enakiBesedni = (soba.besednih ?? soba.ugankVseh) === I.BESEDNIH;
@@ -2282,7 +1960,7 @@ function obnovi(niz) {
     novaIgra(soba);
     soba.ugankVseh = I.NIVOJI.length;
     if (soba.skupina >= I.SKUPINE.length) soba.skupina = -1;
-  } else if (Date.now() - soba.dejavnost > PREMOR_MS) poPremoru(soba);
+  } else if (prekinjen || Date.now() - soba.dejavnost > PREMOR_MS) poPremoru(soba);
   for (const ig of soba.igralci) ig.odsotenOd = ig.poteza = Date.now();
   sobe.set(soba.koda, soba);
   return soba;
@@ -3362,8 +3040,8 @@ for (const [k, ime, cena] of POMOCI_O) {
   $('pomoci').append(g);
 }
 const O_BARVE = ['#ffc928', '#56b4ff', '#ff6b57', '#5fd39a', '#b58cff', '#ff9a3c', '#ff8fc4', '#e9f0fc'];
-const oPomoc = () => (OBROCI.zRoko(oObroci) ? 'Zavrti režo do objemke, da spusti. Del, ki sam koga drži, se ne premakne.' : 'Reža mora na križišče. Bunkica ne gre čez drug obroč.');
-const O_KORAK = Math.PI / 12, O_REZA = 26.5 * Math.PI / 180;
+const O_POMOC = $('obPomoc').textContent;
+const O_KORAK = Math.PI / 12;
 let oKljuc = '', oObroci = null, oSt = null; // stanje, kot ga vidi igralec: { kot, proc }
 let oIzb = null, oNamig = null, oOvira = null; // izbrani obroč, pokazani obrat, trk { x, y, do }
 let oPoteg = null; // prst ali miška: { id, kandidati, n, x, y, smer, delez, neto }
@@ -3374,7 +3052,7 @@ const oIgram = () => s?.faza === 'igra' && s.jaz.cas === null && !!oSt && perfor
 function pocistiObroce() { oKljuc = ''; oSt = null; oIzb = oNamig = oOvira = oPoteg = null; oDelez = {}; oPadajo = []; clearTimeout(oPredvajanje); oPredvajanje = oObrat = null; oUstavi(); }
 function narisiObroce() {
   const kljuc = [s.koda, s.serija, s.nivo, s.namig].join();
-  if (kljuc !== oKljuc) { pocistiObroce(); oKljuc = kljuc; oObroci = s.obroci.obroci; $('obPomoc').textContent = oPomoc(); }
+  if (kljuc !== oKljuc) { pocistiObroce(); oKljuc = kljuc; oObroci = s.obroci.obroci; $('obPomoc').textContent = O_POMOC; }
   const igram = s.faza === 'igra' && s.jaz.cas === null;
   if (!igram && oPoteg) { oPoteg = null; oUstavi(); }
   if (!oPredvajanje && (!oSt || (!cakajocih && !oPoteg?.neto))) {
@@ -3498,7 +3176,7 @@ $('obPlatno').onpointermove = e => {
     const dx = t.x - p.x, dy = t.y - p.y, l = Math.hypot(dx, dy);
     if (l * oPogled.m < 7) return;
     // Kjer se obroča križata, odloči smer potega: zavrti se tisti, ob katerem prst drsi.
-    const ob = k => { const [sx, sy] = oSmer(k.n, p); return k.d + (OBROCI.zRoko(oObroci) ? .15 : .5) * (1 - Math.abs(sx * dx + sy * dy) / l); };
+    const ob = k => { const [sx, sy] = oSmer(k.n, p); return k.d + .15 * (1 - Math.abs(sx * dx + sy * dy) / l); };
     p.n = p.kandidati.sort((a, b) => ob(a) - ob(b))[0].n;
     p.kot = oMesto(p.n, p); oIzb = p.n; zaigraj('beep');
   }
@@ -3593,15 +3271,6 @@ function oDel(c, n, kot, izbran, drzi, plast) {
     }
   }
 }
-function oObroc(c, n, kot, izbran, drzi, plast) {
-  if (OBROCI.zRoko(oObroci)) { if (plast === undefined) { oDel(c, n, kot, izbran, drzi ?? [], 0); return; } return oDel(c, n, kot, izbran, drzi, plast); }
-  const o = oObroci[n], R = O_KORAK * (o.reza + kot);
-  c.lineCap = 'round';
-  const lok = (sir, barva) => { c.beginPath(); c.arc(o.x, o.y, o.r, R + O_REZA * (o.r < .9 ? 1.06 : 1), R - O_REZA * (o.r < .9 ? 1.06 : 1) + 2 * Math.PI); c.lineWidth = sir; c.strokeStyle = barva; c.stroke(); };
-  const bunkice = (r, barva) => { c.fillStyle = barva; for (const b of o.bunkice) { const a = O_KORAK * (b + kot); c.beginPath(); c.arc(o.x + o.r * Math.cos(a), o.y + o.r * Math.sin(a), r, 0, 7); c.fill(); } };
-  const rob = izbran ? '#fff' : '#071c3f', barva = O_BARVE[n % O_BARVE.length];
-  lok(.14, rob); bunkice(.125, rob); lok(.095, barva); bunkice(.1, barva); bunkice(.045, '#071c3f');
-}
 function oNarisi(zdaj) {
   oRisanje = 0;
   if (!s?.obroci || !oSt || !oPogled || $('obroci').hidden) return;
@@ -3615,14 +3284,9 @@ function oNarisi(zdaj) {
   if (oObrat) { const d = Math.max(0, 1 - (zdaj - oObrat.t) / O_KORAK_MS); oDelez[oObrat.n] = -oObrat.smer * d; if (d) se = true; }
   for (const n in oDelez) if (oObrat?.n !== +n && oPoteg?.n !== +n) { oDelez[n] *= .72; if (Math.abs(oDelez[n]) < .02) delete oDelez[n]; else se = true; }
   const kot = n => oSt.kot[n] + (oDelez[n] ?? 0), krog = (px, py, r, barva) => { c.beginPath(); c.arc(px, py, r, 0, 7); c.fillStyle = barva; c.fill(); };
-  const zRoko = OBROCI.zRoko(oObroci), P = (zRoko ? OBROCI.dobiStike : OBROCI.dobiPrehode)(oObroci);
-  if (zRoko) return oNarisiZRoko(c, zdaj, P.P, kot, krog, se);
-  oNarisiPreplet(c, zdaj, P.filter(p => !oSt.proc[p.i] && !oSt.proc[p.j]), kot, krog, se);
-}
-function oNarisiZRoko(c, zdaj, P, kot, krog, se) {
   // Zeleno: ročica je že v sosedovi reži in ne drži več.
   const drzi = oObroci.map(() => []);
-  for (const p of P) {
+  for (const p of OBROCI.dobiStike(oObroci).P) {
     if (oSt.proc[p.i] || oSt.proc[p.j]) continue;
     for (const n of [p.i, p.j]) {
       const t = OBROCI.stran(p, n), o = oObroci[n], q = o.roke.findIndex(r => r.s === t.s && (OBROCI.jePalica(o) ? r.k + oSt.kot[n] === t.k : (r.k + oSt.kot[n]) % 24 === t.k));
@@ -3635,14 +3299,6 @@ function oNarisiZRoko(c, zdaj, P, kot, krog, se) {
   for (const plast of [0, 1]) oObroci.forEach((_, n) => { if (!oSt.proc[n]) oDel(c, n, kot(n), n === oIzb, drzi[n], plast); });
   oNarisiVrh(c, zdaj, kot, se);
 }
-function oNarisiPreplet(c, zdaj, P, kot, krog, se) {
-  for (const p of P) if (OBROCI.odprt(oObroci, oSt, p)) krog(p.x, p.y, .27, 'rgba(95,230,130,.42)');
-  if (oOvira) { if (zdaj < oOvira.do) { krog(oOvira.x, oOvira.y, .3, 'rgba(255,70,60,.75)'); se = true; } else oOvira = null; }
-  oObroci.forEach((_, n) => { if (!oSt.proc[n]) oObroc(c, n, kot(n), n === oIzb); });
-  // Spodnji obroč je v enem od prehodov zgoraj, zato sta obroča prepletena.
-  for (const p of P) if (p.zgoraj === Math.min(p.i, p.j)) { c.save(); c.beginPath(); c.arc(p.x, p.y, .15, 0, 7); c.clip(); oObroc(c, p.zgoraj, kot(p.zgoraj), p.zgoraj === oIzb); c.restore(); }
-  oNarisiVrh(c, zdaj, kot, se);
-}
 function oNarisiVrh(c, zdaj, kot, se) {
   if (oNamig && !oSt.proc[oNamig.n] && OBROCI.jePalica(oObroci[oNamig.n])) {
     // Pri palici puščica kaže smer drsenja.
@@ -3652,7 +3308,7 @@ function oNarisiVrh(c, zdaj, kot, se) {
     c.beginPath(); for (const [k, e] of [[do_ + .8 * s, 0], [do_ - .3 * s, .12], [do_ - .3 * s, -.12]]) c.lineTo(...t(k, l + e)); c.fill();
   } else if (oNamig && !oSt.proc[oNamig.n]) {
     // Črtkana sled kaže, do kod naj se zavrti reža.
-    const o = oObroci[oNamig.n], z = o.reza ?? 0, kn = q => (OBROCI.zRoko(oObroci) ? OBROCI.kotNa(oObroci, oNamig.n, q) : O_KORAK * q), a = kn(z + kot(oNamig.n)), b = kn(z + oNamig.cilj), r = Math.max(o.r * .74 - .03, .3);
+    const o = oObroci[oNamig.n], z = o.reza ?? 0, kn = q => OBROCI.kotNa(oObroci, oNamig.n, q), a = kn(z + kot(oNamig.n)), b = kn(z + oNamig.cilj), r = Math.max(o.r * .74 - .03, .3);
     let d = (b - a) * oNamig.smer; while (d <= .01) d += 2 * Math.PI; while (d > 2 * Math.PI) d -= 2 * Math.PI;
     const k = a + oNamig.smer * d, px = o.x + r * Math.cos(k), py = o.y + r * Math.sin(k), t = k + oNamig.smer * Math.PI / 2;
     c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = .045; c.setLineDash([.09, .1]);
@@ -3663,9 +3319,9 @@ function oNarisiVrh(c, zdaj, kot, se) {
   oPadajo = oPadajo.filter(p => zdaj - p.t < traja);
   for (const p of oPadajo) {
     const t = Math.max(0, zdaj - p.t) / traja; se = true;
-    // Obroč se najprej dvigne iz prepleta, nato odleti proti robu.
+    // Del se najprej dvigne, nato odleti proti robu.
     c.save(); c.globalAlpha = 1 - t * t; const o = oObroci[p.n], v = 1 + .25 * Math.sin(Math.PI * Math.min(1, t * 1.4));
-    c.translate(o.x + p.dx * 1.6 * t * t, o.y + p.dy * 1.6 * t * t); c.rotate(t * .8); c.scale(v, v); c.translate(-o.x, -o.y); oObroc(c, p.n, p.kot, true); c.restore();
+    c.translate(o.x + p.dx * 1.6 * t * t, o.y + p.dy * 1.6 * t * t); c.rotate(t * .8); c.scale(v, v); c.translate(-o.x, -o.y); oDel(c, p.n, p.kot, true, [], 0); c.restore();
   }
   if (se) oZahtevaj();
 }
