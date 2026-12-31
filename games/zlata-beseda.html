@@ -1522,7 +1522,7 @@ const kripto = globalThis.crypto ?? require('crypto').webcrypto;
 const okolje = globalThis.process?.env ?? {};
 const NAJVEC_IGRALCEV = 10;
 const NAJVEC_SOB = 300;
-const ODSTEVANJE_MS = Number(okolje.ODSTEVANJE_MS ?? 5000);
+const ODSTEVANJE_MS = Number(okolje.ODSTEVANJE_MS ?? 3000);
 const ODSOTEN_MS = Number(okolje.ODSOTEN_MS ?? 45000);
 // Kdor tako dolgo ne naredi poteze, ne zadržuje tistih, ki so nivo že končali.
 const NEDEJAVEN_MS = Number(okolje.NEDEJAVEN_MS ?? 5 * 60 * 1000);
